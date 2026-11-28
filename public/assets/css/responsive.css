@@ -1,6 +1,5 @@
 /* ===== A1 Infratech: responsive & layout fixes (loaded last) ===== */
-html{-webkit-text-size-adjust:100%;overflow-x:hidden}
-body{overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
 img,video,svg{max-width:100%}
 
 /* ---- project rail: 4 projects now ---- */
@@ -116,3 +115,7 @@ img,video,svg{max-width:100%}
 #team .wrap{width:100%}
 .team-card img{aspect-ratio:4/5!important;object-position:center 12%!important;height:auto}
 #enquire p,#enquire .sb{color:#eee6d8!important;opacity:1}
+
+/* scroll-built house: remove section padding so the sticky panel fills the whole scroll track (no blank gap) */
+.build{padding:0!important;margin:0!important}
+.bd-s{padding-left:var(--pad)!important;padding-right:var(--pad)!important}
