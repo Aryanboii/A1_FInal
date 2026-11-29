@@ -374,3 +374,26 @@ html body .build[data-step="1"] .s1 span,html body .build[data-step="2"] .s2 spa
 
 /* ---------- fixes round 6 ---------- */
 html body #eq button[type=submit],html body #eq .sub-btn,html body #eq form>button:last-of-type{background:var(--gold-g)!important;color:#07101f!important;border:0!important;border-radius:999px!important;box-shadow:0 12px 30px -8px rgba(242,184,75,.55)!important;font-family:var(--san)!important;text-transform:none!important;letter-spacing:.01em;font-weight:700!important}
+
+/* ---------- round 7: ticker, ribbon, map ---------- */
+html body #vision{margin-top:0!important}
+html body .ticker{padding:0!important;line-height:1}
+html body .ticker div,html body .ticker div *{font-family:var(--ser)!important;font-style:italic!important;font-weight:600!important;font-stretch:normal!important;text-transform:none!important;letter-spacing:.05em!important;font-size:clamp(18px,2vw,26px)!important;line-height:1.3!important;padding:15px 0!important;color:var(--gold2)!important;display:inline-block;animation:tkx 48s linear infinite!important;will-change:transform}
+@keyframes tkx{to{transform:translateX(-33.3333%)}}
+html body .ribbon{padding:30px 0!important}
+html body .ribbon>div{animation:rbx 80s linear infinite!important;padding-right:18px;gap:18px!important}
+html body .ribbon:hover>div{animation-play-state:paused!important}
+@keyframes rbx{to{transform:translateX(-50%)}}
+.rb{position:relative;flex:none;border-radius:16px;overflow:hidden;border:1px solid rgba(242,184,75,.25);box-shadow:0 20px 40px -24px #000}
+html body .ribbon .rb img{border:0!important;border-radius:0!important;box-shadow:none!important;height:clamp(150px,21vw,290px)!important;width:auto!important;display:block}
+.rb span{position:absolute;left:10px;bottom:10px;padding:6px 13px;border-radius:999px;background:rgba(6,13,28,.78);border:1px solid rgba(255,255,255,.16);color:#fff;font:600 12px/1 var(--san);letter-spacing:.02em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.map-wrap{margin-top:clamp(36px,6vw,70px)}
+.mapcard{display:grid;grid-template-columns:1.7fr 1fr;border:1px solid var(--gl);border-radius:26px;overflow:hidden;background:var(--glass);box-shadow:0 34px 70px -34px #000;margin-top:18px}
+.mapcard iframe{width:100%;height:100%;min-height:420px;border:0;display:block;background:#0a1630}
+.mapinfo{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.mapinfo .mk{font:600 11px/1 var(--san);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.mapinfo b{font:700 clamp(24px,2.6vw,34px)/1.15 var(--ser);color:var(--ivory)}
+.mapinfo p{margin:0;color:var(--mut)}
+.mapinfo .bt{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+@media(max-width:900px){.mapcard{grid-template-columns:1fr}.mapcard iframe{min-height:320px}}
+@media(prefers-reduced-motion:reduce){html body .ticker div,html body .ribbon>div{animation:none!important}}

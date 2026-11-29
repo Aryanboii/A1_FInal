@@ -8,7 +8,7 @@ http.createServer((req, res) => {
   req.on("data", c => b += c); req.on("end", () => {
     if (p.startsWith("/api/")) { const [h, q] = route(p); if (!h) { res.statusCode = 404; return res.end("{}"); }
       try { req.body = JSON.parse(b || "{}"); } catch { req.body = {}; } req.query = q; return h(req, res); }
-    if (p === "/") p = "/index.html"; if (p === "/crm") p = "/crm.html";
+    if (p === "/") p = "/index.html"; if (p === "/crm") p = "/crm.html"; if (p === "/hiring") p = "/hiring.html";
     const f = path.join(__dirname, "public", p); if (!f.startsWith(path.join(__dirname, "public")) || !fs.existsSync(f)) { res.statusCode = 404; return res.end("not found"); }
     res.setHeader("Content-Type", MIME[path.extname(f)] || "application/octet-stream"); res.end(fs.readFileSync(f)); });
 }).listen(process.env.PORT || 3000, () => console.log("http://localhost:" + (process.env.PORT || 3000)));

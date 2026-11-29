@@ -2,6 +2,10 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/hiring",
+      "destination": "/hiring.html"
+    },
+    {
       "source": "/crm",
       "destination": "/crm.html"
     },
@@ -49,6 +53,23 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/hiring.html",
+      "destination": "/hiring",
+      "permanent": true
+    },
+    {
+      "source": "/careers",
+      "destination": "/hiring",
+      "permanent": true
+    },
+    {
+      "source": "/jobs",
+      "destination": "/hiring",
+      "permanent": true
     }
   ]
 }

@@ -61,7 +61,7 @@ async function create(req, d, manual) {
   }
   const g = (k, n = 300) => String(d[k] ?? "").trim().slice(0, n), name = g("name", 100), phone = g("phone", 20);
   if (!name || phone.replace(/\D/g, "").length < 10) return [400, { error: "Please enter your name and a valid 10-digit phone number." }];
-  const ts = now(), row = { type: d.type === "partner" ? "partner" : "customer", name, phone, email: g("email", 120), property: g("property", 120),
+  const ts = now(), row = { type: d.type === "partner" ? "partner" : d.type === "career" ? "career" : "customer", name, phone, email: g("email", 120), property: g("property", 120),
     message: g("message", 1000), experience: g("experience", 60), profession: g("profession", 100), source: manual ? "manual" : "website",
     status: "New", assigned: "", notes: "", created_at: ts, updated_at: ts };
   const since = new Date(Date.now() - 10 * 60 * 1000).toISOString().slice(0, 19);      // ignore double-submits / retries

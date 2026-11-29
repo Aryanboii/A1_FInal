@@ -1,3 +1,6 @@
 User-agent: *
+Allow: /
 Disallow: /crm
 Disallow: /api/
+
+Sitemap: https://www.a1infratech.in/sitemap.xml
