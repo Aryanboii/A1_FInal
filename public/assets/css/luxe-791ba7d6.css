@@ -109,7 +109,7 @@ html body .vt .ply{background:var(--gold-g)!important;color:#07101f!important;bo
 html body .vt:hover .ply{transform:scale(1.12)}
 html body .vs,html body .ds{scrollbar-width:thin}
 
-/* ---------- Dehradun price cards / payment ---------- */
+/* ---------- Price cards / payment ---------- */
 html body .acard,html body .pay-tile,html body .lt .acard,html body .lt .pay-tile{background:var(--glass)!important;border:1px solid var(--line)!important;border-radius:22px!important;box-shadow:0 24px 50px -30px #000!important;color:var(--ivory)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html body .acard *,html body .lt .acard *,html body .pay-tile *,html body .lt .pay-tile *{color:inherit}
 html body .acard summary,html body .acard th{color:var(--gold2)!important}
