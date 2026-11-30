@@ -3276,7 +3276,7 @@ img,video {
 }
 
 
-/* v6: Aditya project cards, payment tiles, company profile */
+/* v6: project cards, payment tiles, company profile */
 .phead { margin: 6px 0 30px; }
 .acards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; margin: 8px 0 22px; }
 .acard { background: #fff; color: #340e17; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 14px 34px rgba(43, 8, 16, .22); transition: transform .35s, box-shadow .35s; }
