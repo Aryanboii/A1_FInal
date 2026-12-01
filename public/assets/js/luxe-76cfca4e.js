@@ -6,9 +6,22 @@
   "use strict";
   var doc = document, root = doc.documentElement;
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fine = matchMedia("(pointer: fine)").matches;
+  var fine = matchMedia("(pointer: fine)").matches, isPhone = matchMedia("(max-width: 760px)").matches;
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
+
+  /* ---------- 0. performance: animate only a few windows/stars, pause off-screen animation ---------- */
+  (function () {
+    var pick = function (list, n, cls) {
+      var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[k]; a[k] = t; }
+      a.slice(0, n).forEach(function (el) { el.classList.add(cls); el.style.animationDelay = "-" + (Math.random() * 5).toFixed(2) + "s"; });
+    };
+    if (!reduce) { pick($$(".w.lit"), 10, "tw"); pick($$(".st"), 6, "tw"); pick($$(".beacon"), 3, "bk"); }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.classList.toggle("paused", !e.isIntersecting); }); }, { rootMargin: "80px" });
+      ["#lxh", ".lxh", ".ticker", ".ribbon"].forEach(function (s) { $$(s).forEach(function (el) { io.observe(el); }); });
+    }
+  })();
 
   /* ---------- 1. WhatsApp float (set data-wa="91XXXXXXXXXX" on <body> to enable) ---------- */
   (function () {
@@ -73,18 +86,12 @@
       .from(".lxh .trust li", { y: 26, opacity: 0, duration: 0.9, stagger: 0.09 }, "-=0.7")
       .from(".lxh .scrollcue", { opacity: 0, y: 10, duration: 0.8 }, "-=0.4");
 
-    /* parallax: skyline layers + hero copy drift on scroll */
-    var depth = { ".sk-far": 26, ".sk-mid": 54, ".sk-near": 86 };
-    Object.keys(depth).forEach(function (sel) {
-      g.to(sel, { y: depth[sel], ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
-    });
-    g.to(".lxh-in", { y: -70, opacity: 0.15, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom 30%", scrub: true } });
-    g.to(".lxh-bg .g1", { y: 140, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
-    g.to(".lxh-bg .g2", { y: -90, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+    /* light parallax: hero copy drifts and fades while scrolling (no SVG work) */
+    g.to(".lxh-in", { y: -60, opacity: 0.2, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom 30%", scrub: true } });
 
     /* pointer parallax */
     if (fine) {
-      var layers = [[".sk-far", 8], [".sk-mid", 16], [".sk-near", 28], [".lxh-bg .g1", -40], [".lxh-bg .g2", 50]];
+      var layers = [[".lxh-bg .g1", -40], [".lxh-bg .g2", 50]];
       var setters = layers.map(function (l) { var el = $(l[0]); return el ? { x: g.quickTo(el, "x", { duration: 1.2, ease: "power3.out" }), k: l[1] } : null; });
       hero.addEventListener("pointermove", function (e) {
         var r = hero.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - 0.5;
@@ -94,7 +101,7 @@
   })();
 
   /* 5b. Split-word heading reveals (markup already has .wd > i) */
-  $$("h2").forEach(function (h) {
+  $$(isPhone ? "h2" : "h2").forEach(function (h) {
     var words = $$(".wd i", h); if (!words.length) return;
     g.from(words, { yPercent: 115, duration: 1.15, ease: "expo.out", stagger: 0.07,
       scrollTrigger: { trigger: h, start: "top 88%", once: true } });
@@ -107,13 +114,13 @@
   });
 
   /* 5d. Staggered card / tile reveals */
-  var revealSel = ".price,.nb li,.tags i,.bn li,.cn li,.mg figure,.vt,.dt,.team-card,.team-cta,.pn-card,.cmp .r,.stats>div,.rail a,.company-info>div,.acard,.pay-tile,.founder,.pn-photos figure,.cmap-wrap .cmap,.bd-steps li";
+  var revealSel = isPhone ? ".price,.nb li,.mg figure,.vt,.dt,.team-card,.team-cta,.pn-card,.cmp .r,.stats>div,.rail a,.company-info>div,.founder,.cmap-wrap .cmap,.mapcard,.hr-role,.hr-b,.hr-steps li" : ".price,.nb li,.tags i,.bn li,.cn li,.mg figure,.vt,.dt,.team-card,.team-cta,.pn-card,.cmp .r,.stats>div,.rail a,.company-info>div,.acard,.pay-tile,.founder,.pn-photos figure,.cmap-wrap .cmap,.bd-steps li,.mapcard,.hr-role,.hr-b,.hr-steps li";
   var revEls = $$(revealSel).filter(function (el) { return !el.closest("#eq,#ov,dialog"); });
-  g.set(revEls, { opacity: 0, y: 46 });
+  g.set(revEls, { opacity: 0, y: isPhone ? 28 : 46 });
   ST.batch(revEls, {
     start: "top 92%", once: true,
     onEnter: function (batch) {
-      g.to(batch, { opacity: 1, y: 0, duration: 1.05, ease: "power3.out", stagger: { each: 0.07, from: "start" }, overwrite: "auto", clearProps: "transform,opacity" });
+      g.to(batch, { opacity: 1, y: 0, duration: isPhone ? 0.7 : 1.05, ease: "power3.out", stagger: { each: isPhone ? 0.04 : 0.07, from: "start" }, overwrite: "auto", clearProps: "transform,opacity" });
     }
   });
 

@@ -1,0 +1,22 @@
+{
+ "name": "A1 Infratech CRM",
+ "short_name": "A1 CRM",
+ "start_url": "/crm",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#060d1c",
+ "theme_color": "#060d1c",
+ "icons": [
+  {
+   "src": "/assets/img/crm-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/img/crm-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -70,3 +70,7 @@ GitHub: [Aryanboii](https://github.com/Aryanboii)
 ---
 
 Built with ❤️
+
+
+## CRM & leads
+See **CRM_SETUP.md** for the 10-minute setup (database, login, instant Telegram alerts, phone install). Pages: `/` (site), `/hiring` (jobs + application form), `/crm` (lead CRM).

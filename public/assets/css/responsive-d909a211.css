@@ -3,7 +3,7 @@ html{-webkit-text-size-adjust:100%}
 img,video,svg{max-width:100%}
 
 /* ---- project rail: 4 projects now ---- */
-.rail{grid-template-columns:repeat(4,1fr)!important}
+.rail{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important}
 .rail a{min-width:0}
 .rail b{overflow-wrap:anywhere}
 @media(max-width:900px){

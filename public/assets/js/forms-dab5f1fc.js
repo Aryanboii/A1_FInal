@@ -1,4 +1,4 @@
-(function(){const eq=document.getElementById("eq"),f=eq.querySelector("form"),fl=f.querySelector(".fl"),ok=f.querySelector(".ok"),el=f.elements,M={};let T="customer";
+(function(){const trk=(()=>{try{const q=new URLSearchParams(location.search),k=["utm_source","utm_medium","utm_campaign","gclid","fbclid"];let s=sessionStorage.getItem("a1u")||"";const n=k.filter(x=>q.get(x)).map(x=>x+"="+q.get(x)).join("&");if(n&&!s){s=n;sessionStorage.setItem("a1u",s)}return s}catch{return""}})();const eq=document.getElementById("eq"),f=eq.querySelector("form"),fl=f.querySelector(".fl"),ok=f.querySelector(".ok"),el=f.elements,M={};let T="customer";
 ["rabhupura","flats","land"].forEach(id=>{const h=document.querySelector("#"+id+" h2");if(h)M[id]=h.textContent.replace(/\s+/g," ").trim()});
 el.property.innerHTML='<option value="">Select a property</option>'+Object.values(M).map(v=>"<option>"+v+"</option>").join("")+"<option>Not sure — suggest me</option>";
 function open(m,sec,nm,prop){T=m;f.reset();fl.hidden=false;ok.hidden=true;f.querySelector(".er").textContent="";
@@ -14,7 +14,7 @@ document.addEventListener("keydown",e=>e.key=="Escape"&&close());
 f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector(".er"),s=f.querySelector("[type=submit]");er.textContent="";
 if(!el.name.value.trim()||el.phone.value.replace(/\D/g,"").length<10){er.textContent="Please enter your name and a valid 10-digit phone number.";return}
 s.disabled=true;s.textContent="Sending…";
-const payload={...Object.fromEntries(new FormData(f)),type:T};try{const r=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),j=await r.json().catch(()=>({}));
+const payload={...Object.fromEntries(new FormData(f)),type:T,page:location.pathname,utm:trk,ref:document.referrer};try{const r=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),j=await r.json().catch(()=>({}));
 if(!r.ok)throw new Error(j.error||"Could not send");try{localStorage.setItem("a1q",JSON.stringify(JSON.parse(localStorage.getItem("a1q")||"[]").filter(p=>p.phone!=payload.phone)))}catch{}fl.hidden=true;ok.hidden=false;setTimeout(close,4500)}
 catch(x){const net=x.message=="Failed to fetch"||/Server error/.test(x.message);if(net){try{const q=JSON.parse(localStorage.getItem("a1q")||"[]");q.push(payload);localStorage.setItem("a1q",JSON.stringify(q))}catch{}}er.textContent=net?"Sorry, we couldn't submit your enquiry right now. Please try again in a moment.":x.message}
 s.disabled=false;s.textContent="Submit"};

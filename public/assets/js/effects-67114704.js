@@ -2,11 +2,11 @@
 (function () {
   const root = document.documentElement, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("fx-on");
-  const icons = [...document.querySelectorAll(".fx svg[data-s]")]; let queued = false;
+  const icons = [...document.querySelectorAll(".fx svg[data-s]")], progEl = document.querySelector("header .prog") || root; let queued = false;
   function frame() {
     queued = false;
     const max = root.scrollHeight - innerHeight;
-    root.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+    progEl.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);   // scoped to the progress bar: setting it on <html> re-styled the whole page every scroll frame
     if (reduce) return;
     icons.forEach(el => {
       const r = el.closest(".fx").parentElement.getBoundingClientRect(), c = r.top + r.height / 2 - innerHeight / 2, s = +el.dataset.s;
@@ -40,11 +40,13 @@
     q = false;
     if (bd && !reduce) {
       const r = bd.getBoundingClientRect(), span = r.height - innerHeight;
+      if (r.bottom < -200 || r.top > innerHeight + 200) { /* off screen: nothing to update */ } else {
       const t = Math.max(0, Math.min(1, -r.top / span));
       bd.style.setProperty("--t", t.toFixed(4));
       bd.dataset.step = t < .2 ? 1 : t < .45 ? 2 : t < .8 ? 3 : 4;
+      }
     }
-    if (mq && !reduce) mq.style.setProperty("--mx", (scrollY * .55).toFixed(0));
+    if (mq && !reduce) { const mr = mq.getBoundingClientRect(); if (mr.bottom > -100 && mr.top < innerHeight + 100) mq.style.setProperty("--mx", (scrollY * .55).toFixed(0)); }
   }
   addEventListener("scroll", () => { if (!q) { q = true; requestAnimationFrame(frame); } }, { passive: true });
   addEventListener("resize", frame); frame();

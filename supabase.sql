@@ -32,4 +32,14 @@ alter table public.leads add column if not exists created_at text;
 alter table public.leads add column if not exists updated_at text;
 -- Lock the table: only your server (secret / service_role key) can read and write it.
 alter table public.leads enable row level security;
+-- v3: follow-ups, priority, first-contact time, lead source details
+alter table public.leads add column if not exists priority text default 'Normal';
+alter table public.leads add column if not exists followup_at text default '';
+alter table public.leads add column if not exists contacted_at text default '';
+alter table public.leads add column if not exists page text default '';
+alter table public.leads add column if not exists campaign text default '';
+alter table public.leads add column if not exists city text default '';
+alter table public.leads add column if not exists lost_reason text default '';
+create index if not exists leads_phone_idx on public.leads (phone);
+create index if not exists leads_created_idx on public.leads (created_at desc);
 notify pgrst, 'reload schema';

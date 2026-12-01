@@ -3,100 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060d1c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A1 CRM"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>A1 Infratech CRM</title>
-<link rel="stylesheet" href="/assets/css/crm-7602f1c5.css">
+<link rel="manifest" href="/crm.webmanifest">
+<link rel="icon" href="/assets/img/crm-icon-192.png"><link rel="apple-touch-icon" href="/assets/img/crm-icon-192.png">
+<link rel="stylesheet" href="/assets/css/crm-2b52530c.css">
 </head>
 <body>
-<div class="lg" id="lg">
-<form class="c" id="lf">
-<h2>A1 Infratech CRM</h2>
-<input id="u" placeholder="Username" autocomplete="username">
-<input id="pw" type="password" placeholder="Password" autocomplete="current-password">
-<div class="er" id="le">
+<div class="login" id="login">
+  <form class="lcard" id="lf">
+    <div class="logo">A1</div>
+    <h1>A1 Infratech CRM</h1>
+    <p>Sign in to manage buyers, channel partners and hiring leads.</p>
+    <label>Username<input id="u" autocomplete="username" autocapitalize="none" required></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="le" role="alert"></div>
+    <button class="b p lg" type="submit">Sign in</button>
+  </form>
 </div>
-<button class="btn p" style="width:100%">Sign in</button>
-</form>
-</div>
+
 <div id="app" hidden>
-<div class="top">
-<b>A1 INFRATECH</b>
-<span>Sales CRM</span>
-<i class="sp">
-</i>
-<button class="btn" id="ex">Export CSV</button>
-<button class="btn p" id="ad">+ Add lead</button>
-<button class="btn" id="lo">Log out</button>
+  <header class="bar">
+    <div class="brand"><span class="logo sm">A1</span><div><b>A1 CRM</b><small id="who"></small></div></div>
+    <span class="sync" id="sync" title="Live sync"></span>
+    <button class="ib" id="bAlert" aria-label="Enable alerts" title="Turn on new-lead alerts">🔔</button>
+    <button class="ib" id="bRef" aria-label="Refresh" title="Refresh">⟳</button>
+    <button class="ib" id="bMenu" aria-label="Menu">⋮</button>
+  </header>
+  <div id="hb" class="hb" hidden></div>
+  <nav class="tabs" id="tabs" aria-label="Lead categories"></nav>
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+  <div class="wrap">
+    <div class="listcol">
+      <section class="filters" id="filters">
+        <div class="srch"><input id="q" type="search" placeholder="Search name, phone, city, project…" aria-label="Search leads" autocomplete="off"><button class="b s" id="bSel">Select</button></div>
+        <div class="chips" id="chips" role="tablist"></div>
+        <div class="sel3"><select id="fAss" aria-label="Assigned to"></select><select id="fPer" aria-label="Period"><option value="all">All time</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><select id="fSort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="fu">Follow-up date</option><option value="hot">Hot first</option></select></div>
+      </section>
+      <div id="list" class="list"></div>
+    </div>
+    <aside class="detail" id="detail" aria-live="polite"></aside>
+  </div>
+  <button class="fab" id="fab" aria-label="Add lead">+</button>
+  <div class="bulk" id="bulk" hidden></div>
 </div>
-<div id="hb" class="hb" hidden></div>
-<main>
-<div class="k" id="k">
-</div>
-<div class="c">
-<div class="f">
-<div class="tb" id="tb">
-<button data-t="all" class="on">All</button>
-<button data-t="customer">Customers</button>
-<button data-t="partner">Channel partners</button>
-<button data-t="career">Job applicants</button>
-</div>
-<select id="fs">
-</select>
-<input id="q" placeholder="Search name, phone, email, property…">
-<button class="btn" id="bd" style="color:#dc2626" hidden>Delete selected</button>
-</div>
-<div style="overflow:auto">
-<table>
-<thead>
-<tr>
-<th style="width:36px">
-<input type="checkbox" id="ca" style="width:auto;margin:0">
-</th>
-<th>Lead</th>
-<th>Type</th>
-<th>Interest</th>
-<th>Status</th>
-<th>Assigned</th>
-<th>Source</th>
-<th>Received</th>
-<th>
-</th>
-</tr>
-</thead>
-<tbody id="tr">
-</tbody>
-</table>
-</div>
-</div>
-</main>
-<aside id="dr" class="c" hidden>
-</aside>
-<div class="mdl" id="md" hidden>
-<form class="c" id="mf">
-<h3>Add lead manually</h3>
-<select name="type" id="mt">
-<option value="customer">Customer</option>
-<option value="partner">Channel partner</option>
-<option value="career">Job applicant</option>
-</select>
-<input name="name" placeholder="Full name *" required>
-<input name="phone" placeholder="Phone *" required>
-<input name="email" placeholder="Email">
-<input name="property" class="cu" placeholder="Property interested in">
-<input name="experience" class="pa" placeholder="Experience (e.g. 3 years)" hidden>
-<input name="profession" class="pa" placeholder="Profession" hidden>
-<textarea name="message" rows="3" placeholder="Message / notes">
-</textarea>
-<div class="er" id="me">
-</div>
-<div class="ac">
-<button type="button" class="btn" onclick="$('#md').hidden=1">Cancel</button>
-<button class="btn p">Save lead</button>
-</div>
-</form>
-</div>
-</div>
-<script src="/assets/js/crm-ad930095.js">
-</script>
+<div class="sheetbg" id="bg" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/assets/js/crm-7a59b4f5.js"></script>
 </body>
 </html>

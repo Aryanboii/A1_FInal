@@ -14,8 +14,8 @@
   }
 
   /* scroll progress (house rides the bar) */
-  var root = d.documentElement;
-  var prog = function () { var h = root.scrollHeight - innerHeight; root.style.setProperty("--p", h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); };
+  var root = d.documentElement, progEl = $("header .prog") || root;
+  var prog = function () { var h = root.scrollHeight - innerHeight; progEl.style.setProperty("--p", h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); };
   addEventListener("scroll", prog, { passive: true }); prog();
 
   /* HR contact buttons: enabled once a number is set on <body data-hr-phone="91XXXXXXXXXX"> */
@@ -46,6 +46,7 @@
   var err = $("#hr-err"), sub = $("#hr-sub"), ok = $("#hr-ok"), fields = $("#hr-fields");
   var el = f.elements;
   var mark = function (n, bad) { var x = el[n]; if (x) x.classList.toggle("invalid", !!bad); };
+  try { var qs = new URLSearchParams(location.search), ks = ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid"], u0 = ks.filter(function (k) { return qs.get(k); }).map(function (k) { return k + "=" + qs.get(k); }).join("&"); if (u0 && !sessionStorage.getItem("a1u")) sessionStorage.setItem("a1u", u0); } catch (e) {}
   var utm = ["utm_source", "utm_medium", "utm_campaign"].map(function (k) { return q.get(k) ? k + "=" + q.get(k) : ""; }).filter(Boolean).join("&");
   f.addEventListener("submit", function (e) {
     e.preventDefault(); err.textContent = "";
@@ -62,11 +63,11 @@
     if (bad.length) { bad.forEach(function (n) { mark(n, true); }); err.textContent = bad.indexOf("phone") > -1 && bad.length === 1 ? "Please enter a valid 10-digit Indian mobile number." : "Please fill in the highlighted fields."; el[bad[0]].focus(); return; }
     if (!el.consent.checked) { err.textContent = "Please tick the box to allow our HR team to contact you."; return; }
     var role = f.querySelector('input[name="role"]:checked').value;
-    var note = [ "City: " + el.city.value.trim(), "Start: " + el.joining.value ];
+    var note = [ "Start: " + el.joining.value ];
     if (el.message.value.trim()) note.push(el.message.value.trim());
-    note.push("Source: hiring page" + (utm ? " (" + utm + ")" : ""));
+    
     var payload = { type: role === "Channel Partner" ? "partner" : "career", name: name, phone: digits, email: el.email.value.trim(),
-      property: "Hiring: " + role, experience: el.experience.value, profession: el.profession.value.trim(), message: note.join(" | "), website: el.website.value };
+      property: "Hiring: " + role, city: el.city.value.trim(), page: location.pathname, utm: (function () { try { return sessionStorage.getItem("a1u") || utm; } catch (e) { return utm; } })(), ref: d.referrer, experience: el.experience.value, profession: el.profession.value.trim(), message: note.join(" | "), website: el.website.value };
     sub.disabled = true; sub.textContent = "Sending…";
     fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Could not send"); return j; }); })
@@ -75,8 +76,13 @@
         if (window.dataLayer) window.dataLayer.push({ event: "hiring_application", role: role });
       })
       .catch(function (x) {
-        err.textContent = (x.message === "Failed to fetch" || /Server error/.test(x.message)) ? "Sorry, we couldn't submit your application right now. Please check your connection and try again." : x.message;
+        var net = x.message === "Failed to fetch" || /Server error/.test(x.message);
+        if (net) { try { var qd = JSON.parse(localStorage.getItem("a1q") || "[]"); qd.push(payload); localStorage.setItem("a1q", JSON.stringify(qd)); fields.hidden = true; ok.hidden = false; ok.querySelector("p").textContent = "No connection right now, but your application is saved on this phone and will be sent automatically as soon as you are back online."; return; } catch (e2) {} }
+        err.textContent = net ? "Sorry, we couldn't submit your application right now. Please check your connection and try again." : x.message;
         sub.disabled = false; sub.textContent = "Submit application";
       });
   });
+  /* resend anything saved while offline */
+  var flush = function () { try { var q = JSON.parse(localStorage.getItem("a1q") || "[]"); if (!q.length) return; localStorage.removeItem("a1q"); q.forEach(function (p) { fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).then(function (r) { if (!r.ok && r.status >= 500) throw 0; }).catch(function () { try { var r2 = JSON.parse(localStorage.getItem("a1q") || "[]"); r2.push(p); localStorage.setItem("a1q", JSON.stringify(r2)); } catch (e) {} }); }); } catch (e) {} };
+  addEventListener("online", flush); addEventListener("load", function () { setTimeout(flush, 1500); });
 })();
