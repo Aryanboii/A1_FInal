@@ -85,9 +85,10 @@ img,video,svg{max-width:100%}
 }
 
 /* ---- team ---- */
-.team-grid{grid-template-columns:repeat(4,1fr)!important}
+.team-grid{grid-template-columns:repeat(5,1fr)!important}
 .team-grid .team-cta{grid-column:1/-1}
-@media(max-width:1000px){.team-grid{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:1099px){.team-grid{grid-template-columns:repeat(3,1fr)!important}.team-grid .team-cta{grid-column:auto}}
+@media(max-width:640px){.team-grid{grid-template-columns:repeat(2,1fr)!important}}
 .team-card b,.team-card span{overflow-wrap:anywhere}
 @media(max-width:380px){.team-grid{gap:10px!important}.team-card b{font-size:13px!important}.team-card span{font-size:10px!important}}
 

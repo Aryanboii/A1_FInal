@@ -15,7 +15,7 @@
   const BOOK = { customer: "Site Visit", partner: "Meeting", career: "Interview" };
   const TYPE = { customer: { l: "Buyer", i: "🏠" }, partner: { l: "Channel Partner", i: "🤝" }, career: { l: "Hiring", i: "💼" } };
   const TABS = [["today", "Today"], ["customer", "Buyers"], ["partner", "Partners"], ["career", "Hiring"], ["all", "All"], ["insights", "Insights"]];
-  const TEAM = ["Pallavi Dwivedi", "Sanjay Kumar Singh", "Hari Om", "Aryan", "M. Jain"];
+  const TEAM = ["Vikram Rajput", "Pallavi Dwivedi", "Sanjay Kumar Singh", "Hari Om", "Aryan", "M. Jain"];
   const PROJECTS = ["Rabhupura", "Flats in Delhi NCR", "Land anywhere in India", "Not sure"];
   const LOST = ["Not interested", "Wrong number", "Budget issue", "Bought elsewhere", "Not eligible", "No response"];
   const NOTE_CHIPS = ["Spoke, will think", "Asked to call later", "Not picking", "Wants brochure on WhatsApp", "Site visit planned", "Price too high"];
