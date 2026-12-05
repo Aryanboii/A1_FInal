@@ -4,20 +4,6 @@
   var d = document, $ = function (s, r) { return (r || d).querySelector(s); };
   var body = d.body;
 
-  /* mobile menu */
-  var mb = $("#mb"), mn = $("#mn");
-  if (mb && mn) {
-    var set = function (o) { mn.classList.toggle("o", o); mb.setAttribute("aria-expanded", o); mb.textContent = o ? "Close" : "Menu"; };
-    mb.onclick = function () { set(!mn.classList.contains("o")); };
-    mn.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
-    d.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
-  }
-
-  /* scroll progress (house rides the bar) */
-  var root = d.documentElement, progEl = $("header .prog") || root;
-  var prog = function () { var h = root.scrollHeight - innerHeight; progEl.style.setProperty("--p", h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); };
-  addEventListener("scroll", prog, { passive: true }); prog();
-
   /* HR contact buttons: enabled once a number is set on <body data-hr-phone="91XXXXXXXXXX"> */
   var ph = (body.getAttribute("data-hr-phone") || "").replace(/\D/g, "");
   if (ph.length === 10) ph = "91" + ph;

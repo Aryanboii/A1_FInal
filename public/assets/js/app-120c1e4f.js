@@ -1,0 +1,66 @@
+/* A1 Infratech: home page behaviour (media viewer, enquiry form, first-visit popup). */
+(function () {
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const setMenu = () => { const mn = $("#mn"), mb = $("#mb"); if (mn) mn.classList.remove("o"); if (mb) { mb.setAttribute("aria-expanded", "false"); mb.textContent = "Menu"; } document.body.style.overflow = ""; };
+  /* ---- media viewer (videos + images) ---- */
+  const vw = $("#vw"), vc = $("#vc"), vt = $("#vt");
+  const showMedia = (markup, title) => { vc.innerHTML = markup; vt.textContent = title || ""; vw.showModal(); };
+  const closeMedia = () => { if (vw.open) vw.close(); };
+  vw.addEventListener("close", () => { vc.innerHTML = ""; });
+  $(".x", vw).addEventListener("click", closeMedia);
+  vw.addEventListener("click", e => { if (e.target === vw) closeMedia(); });
+  $$(".vt").forEach(b => b.addEventListener("click", () => showMedia('<video src="' + b.dataset.v + '" controls autoplay playsinline></video>', $("b", b).textContent)));
+  $$(".dt").forEach(b => b.addEventListener("click", () => showMedia('<img src="' + $("img", b).src + '" alt="">', "Shri Ram Enclave · layout plan")));
+
+  /* ---- enquiry form ---- */
+  const eq = $("#eq"), f = $("form", eq), fl = $(".fl", f), ok = $(".ok", f), el = f.elements;
+  let mode = "customer";
+  const trk = (() => { try { const q = new URLSearchParams(location.search), k = ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid"]; let s = sessionStorage.getItem("a1u") || ""; const n = k.filter(x => q.get(x)).map(x => x + "=" + q.get(x)).join("&"); if (n && !s) { s = n; sessionStorage.setItem("a1u", s); } return s; } catch { return ""; } })();
+  const props = ["rabhupura", "flats", "land"].map(id => { const h = $("#" + id + " h2"); return h ? h.textContent.trim() : null; }).filter(Boolean);
+  el.property.innerHTML = '<option value="">Select a property</option>' + props.map(p => "<option>" + p + "</option>").join("") + "<option>Not sure — suggest me</option>";
+  function openForm(m, prop, auto) {
+    mode = m; f.reset(); fl.hidden = false; ok.hidden = true; $(".er", f).textContent = "";
+    $$(".cu", eq).forEach(e => e.hidden = m !== "customer"); $$(".pa", eq).forEach(e => e.hidden = m !== "partner");
+    $("h3", fl).textContent = m === "partner" ? "Become a Channel Partner" : (auto ? "Looking for a plot, flat or land?" : "Enquire about a property");
+    $("p", fl).textContent = m === "partner" ? "Share a few details and our team will get in touch about the programme." : "Tell us a little and our sales team will call you shortly. You can browse the website right after.";
+    if (prop) { const q = prop.toLowerCase(), o = [...el.property.options].find(o => o.value && (q.includes(o.text.toLowerCase()) || o.text.toLowerCase().includes(q))); if (o) el.property.value = o.value; }
+    setMenu(); if (!eq.open) eq.showModal();
+    if (!auto) setTimeout(() => el.name.focus(), 60); else { const m = $(".eq-main", eq); m.setAttribute("tabindex", "-1"); m.focus({ preventScroll: true }); }
+  }
+  const closeForm = () => { if (eq.open) eq.close(); };
+  $(".x", eq).addEventListener("click", closeForm); $(".skip", eq).addEventListener("click", closeForm);
+  eq.addEventListener("click", e => { if (e.target === eq) closeForm(); });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-open]"); if (!b) return; e.preventDefault();
+    openForm(b.dataset.open, b.dataset.prop || (b.closest("[id]") && ({ rabhupura: "Rabhupura", flats: "Flats in Delhi NCR", land: "Land anywhere in India" })[b.closest("article[id]")?.id]));
+  });
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const er = $(".er", f), btn = $("[type=submit]", f); er.textContent = "";
+    if (!el.name.value.trim() || el.phone.value.replace(/\D/g, "").length < 10) { er.textContent = "Please enter your name and a valid 10-digit phone number."; return; }
+    btn.disabled = true; btn.textContent = "Sending…";
+    const payload = { ...Object.fromEntries(new FormData(f)), type: mode, page: location.pathname, utm: trk, ref: document.referrer };
+    try {
+      const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Could not send");
+      try { localStorage.setItem("a1q", JSON.stringify(JSON.parse(localStorage.getItem("a1q") || "[]").filter(p => p.phone != payload.phone))); } catch {}
+      try { sessionStorage.setItem("a1pop", "1"); } catch {}
+      fl.hidden = true; ok.hidden = false; setTimeout(closeForm, 3500);
+    } catch (x) {
+      const net = x.message === "Failed to fetch" || /Server error/.test(x.message);
+      if (net) { try { const q = JSON.parse(localStorage.getItem("a1q") || "[]"); q.push(payload); localStorage.setItem("a1q", JSON.stringify(q)); } catch {} }
+      er.textContent = net ? "Sorry, we couldn't submit your enquiry right now. Please try again in a moment." : x.message;
+    }
+    btn.disabled = false; btn.textContent = "Submit";
+  });
+  /* retry any enquiry that could not be sent earlier */
+  addEventListener("load", () => { try { const q = JSON.parse(localStorage.getItem("a1q") || "[]"); if (!q.length) return; localStorage.removeItem("a1q"); q.forEach(p => fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).then(r => { if (!r.ok) throw 0; }).catch(() => { const r = JSON.parse(localStorage.getItem("a1q") || "[]"); r.push(p); localStorage.setItem("a1q", JSON.stringify(r)); })); } catch {} });
+
+  /* ---- first thing a visitor sees: the enquiry popup (once per visit/session) ---- */
+  let shown = false; try { shown = !!sessionStorage.getItem("a1pop"); } catch {}
+  if (!shown) {
+    const pop = () => { try { sessionStorage.setItem("a1pop", "1"); } catch {} openForm("customer", "", true); };
+    document.readyState === "complete" ? setTimeout(pop, 500) : addEventListener("load", () => setTimeout(pop, 500));
+  }
+})();
