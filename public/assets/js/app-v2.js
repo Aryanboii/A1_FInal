@@ -1,4 +1,4 @@
-/* A1 Infratech: home page behaviour (media viewer, enquiry form, first-visit popup). */
+/* HVR Infratech: home page behaviour (media viewer, enquiry form, first-visit popup). */
 (function () {
   "use strict";
   const $ = (s, r) => (r || document).querySelector(s);
@@ -45,7 +45,7 @@
       const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }), j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Could not send");
       try { localStorage.setItem("a1q", JSON.stringify(JSON.parse(localStorage.getItem("a1q") || "[]").filter(p => p.phone != payload.phone))); } catch {}
-      try { sessionStorage.setItem("a1pop", "1"); } catch {}
+      try { localStorage.setItem("hvr_enq_done", String(Date.now())); } catch {}
       fl.hidden = true; ok.hidden = false; setTimeout(closeForm, 3500);
     } catch (x) {
       const net = x.message === "Failed to fetch" || /Server error/.test(x.message);
@@ -57,10 +57,11 @@
   /* retry any enquiry that could not be sent earlier */
   addEventListener("load", () => { try { const q = JSON.parse(localStorage.getItem("a1q") || "[]"); if (!q.length) return; localStorage.removeItem("a1q"); q.forEach(p => fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).then(r => { if (!r.ok) throw 0; }).catch(() => { const r = JSON.parse(localStorage.getItem("a1q") || "[]"); r.push(p); localStorage.setItem("a1q", JSON.stringify(r)); })); } catch {} });
 
-  /* ---- first thing a visitor sees: the enquiry popup (once per visit/session) ---- */
-  let shown = false; try { shown = !!sessionStorage.getItem("a1pop"); } catch {}
-  if (!shown) {
-    const pop = () => { try { sessionStorage.setItem("a1pop", "1"); } catch {} openForm("customer", "", true); };
-    document.readyState === "complete" ? setTimeout(pop, 500) : addEventListener("load", () => setTimeout(pop, 500));
+  /* ---- first thing a visitor sees: the enquiry popup on every page load ----
+     (not shown again for 24 h once the visitor has submitted an enquiry) */
+  let done = false; try { done = Date.now() - Number(localStorage.getItem("hvr_enq_done") || 0) < 864e5; } catch {}
+  if (!done) {
+    const pop = () => { if (!document.querySelector("dialog[open]")) openForm("customer", "", true); };
+    document.readyState === "loading" ? addEventListener("DOMContentLoaded", () => setTimeout(pop, 600)) : setTimeout(pop, 600);
   }
 })();
