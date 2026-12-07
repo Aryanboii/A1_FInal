@@ -10,14 +10,14 @@
 <title>A1 Infratech CRM</title>
 <link rel="manifest" href="/crm.webmanifest">
 <link rel="icon" href="/assets/img/crm-icon-192.png"><link rel="apple-touch-icon" href="/assets/img/crm-icon-192.png">
-<link rel="stylesheet" href="/assets/css/crm-2b52530c.css">
+<link rel="stylesheet" href="/assets/css/crm-v4.css">
 </head>
 <body>
 <div class="login" id="login">
   <form class="lcard" id="lf">
     <div class="logo">A1</div>
     <h1>A1 Infratech CRM</h1>
-    <p>Sign in to manage buyers, channel partners and hiring leads.</p>
+    <p>Sign in to manage property buyers, channel partners and sales-team applicants.</p>
     <label>Username<input id="u" autocomplete="username" autocapitalize="none" required></label>
     <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <div class="err" id="le" role="alert"></div>
@@ -27,11 +27,11 @@
 
 <div id="app" hidden>
   <header class="bar">
-    <div class="brand"><span class="logo sm">A1</span><div><b>A1 CRM</b><small id="who"></small></div></div>
-    <span class="sync" id="sync" title="Live sync"></span>
-    <button class="ib" id="bAlert" aria-label="Enable alerts" title="Turn on new-lead alerts">🔔</button>
-    <button class="ib" id="bRef" aria-label="Refresh" title="Refresh">⟳</button>
-    <button class="ib" id="bMenu" aria-label="Menu">⋮</button>
+    <div class="brand"><span class="logo sm">A1</span><div><b>A1 Infratech CRM</b><small id="who"></small></div></div>
+    <span class="livetxt">Live</span><span class="sync" id="sync" title="Live sync: new website leads appear here within seconds"></span>
+    <button class="ib" id="bAlert" aria-label="Enable alerts" title="Turn on new-lead alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></button>
+    <button class="ib" id="bRef" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button>
   </header>
   <div id="hb" class="hb" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Lead categories"></nav>
@@ -53,6 +53,6 @@
 <div class="sheetbg" id="bg" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="/assets/js/crm-a1ffd49c.js"></script>
+<script src="/assets/js/crm-v4.js"></script>
 </body>
 </html>

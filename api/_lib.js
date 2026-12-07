@@ -41,9 +41,10 @@ const HINTS = {
 };
 const SQL_FIX = require("fs").existsSync(require("path").join(__dirname, "..", "supabase.sql")) ? require("fs").readFileSync(require("path").join(__dirname, "..", "supabase.sql"), "utf8") : "";
 async function sb(qs, o = {}) {
+  const tries = o.tries || 3; o = { ...o }; delete o.tries;            // lookups pass tries:1 so an outage does not delay saving the lead itself
   if (!SBU || !SBK) { const e = new Error("SUPABASE_URL / SUPABASE_SERVICE_KEY are not set"); e.code = "config"; throw e; }
   const hd = { apikey: SBK, ...(SBK.startsWith("sb_") ? {} : { Authorization: "Bearer " + SBK }), "Content-Type": "application/json", Prefer: "return=representation" };
-  let r; for (let i = 0; i < 2; i++) { try { r = await fetch(`${SBU}/rest/v1/leads${qs}`, { ...o, headers: hd }); if (r.status < 500) break; } catch (e) { if (i) { e.code = "url"; throw e; } } await new Promise(x => setTimeout(x, 400)); }
+  let r; for (let i = 0; i < tries; i++) { try { r = await fetch(`${SBU}/rest/v1/leads${qs}`, { ...o, headers: hd }); if (r.status < 500) break; } catch (e) { if (i === tries - 1) { e.code = "url"; throw e; } } await new Promise(x => setTimeout(x, 400 * (i + 1))); }
   if (!r.ok) { const t = await r.text(), e = new Error(`Supabase ${r.status}: ${t}`); e.status = r.status; e.code = classify(r.status, t); throw e; }
   return r.status === 204 ? [] : r.json();
 }
@@ -103,10 +104,11 @@ async function notify(row, repeat) {
 
 async function create(req, d, manual) {
   if (!manual) {
-    if (d.website) return [200, { ok: true }];                                   // honeypot (bots)
+    // honeypot: browser autofill can fill hidden fields, so a filled trap must NEVER drop a lead. It is saved, flagged "Low", with no alert.
+    var botFlag = !!String(d.website || "").trim();
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x", t = Date.now();
     const h = (HITS.get(ip) || []).filter(x => t - x < 36e5);
-    if (h.length >= 15) return [429, { error: "Too many requests, please try again later." }];
+    if (h.length >= 100) return [429, { error: "Too many requests, please try again later." }];
     h.push(t); HITS.set(ip, h);
   }
   const g = (k, n = 300) => String(d[k] ?? "").trim().slice(0, n), name = g("name", 100), phone = digits10(g("phone", 20));
@@ -117,13 +119,14 @@ async function create(req, d, manual) {
     source: manual ? "manual" : "website", status: "New", assigned: "", notes: "", created_at: ts, updated_at: ts,
     priority: "Normal", followup_at: "", contacted_at: "", page: g("page", 80), campaign: g("utm", 160) || (refHost && !/a1infratech/.test(refHost) ? "ref:" + refHost : ""), city: g("city", 80), lost_reason: "" };
   if (manual) { row.assigned = g("assigned", 60); }
+  if (botFlag) { row.priority = "Low"; row.notes = `[${stamp()}] ⚠ Hidden spam-trap field was filled (browser autofill or a bot). Saved anyway so no real lead is lost - please check.\n`; }
   const since = new Date(Date.now() - 10 * 60 * 1000).toISOString().slice(0, 19);      // ignore double-submits / retries
-  let dup = null; try { dup = (await sb(`?phone=eq.${encodeURIComponent(phone)}&type=eq.${type}&created_at=gte.${since}&select=id&limit=1`))[0]; } catch {}
+  let dup = null; try { dup = (await sb(`?phone=eq.${encodeURIComponent(phone)}&type=eq.${type}&created_at=gte.${since}&select=id&limit=1`, { tries: 1 }))[0]; } catch {}
   if (dup) return [200, { ok: true, id: dup.id }];
   // same person enquiring again (within 120 days) -> keep one lead, add a note, bump priority to Hot, reopen if it was closed
   if (!manual) {
     let old = null; const from = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 19);
-    try { old = (await sb(`?phone=eq.${encodeURIComponent(phone)}&type=eq.${type}&created_at=gte.${from}&select=id,status,notes&order=id.desc&limit=1`))[0]; } catch {}
+    try { old = (await sb(`?phone=eq.${encodeURIComponent(phone)}&type=eq.${type}&created_at=gte.${from}&select=id,status,notes&order=id.desc&limit=1`, { tries: 1 }))[0]; } catch {}
     if (old) {
       const line = `[${stamp()}] 🔁 Repeat enquiry${row.property ? " — " + row.property : ""}${row.message ? ": " + row.message.replace(/\s+/g, " ").slice(0, 160) : ""}\n`;
       const ch = { notes: (old.notes || "") + line, updated_at: ts, priority: "Hot" }; if (old.status === "Won" || old.status === "Lost") ch.status = "New";
@@ -137,9 +140,15 @@ async function create(req, d, manual) {
     if (E.LEAD_WEBHOOK_URL || E.TELEGRAM_BOT_TOKEN) { try { await notify({ ...row, message: "(NOT SAVED IN CRM) " + row.message }); return [200, { ok: true, queued: true }]; } catch {} }
     throw e;
   }
-  if (!manual) await notify(saved || row);
+  if (!manual && !botFlag) await notify(saved || row);
   return [200, { ok: true, id: saved && saved.id }];
+}
+// safety net: a copy of every lead is sent to the backup webhook / logs before it is deleted
+async function archive(rows) {
+  if (!rows || !rows.length) return;
+  console.log("LEAD_DELETED_BACKUP " + JSON.stringify(rows));
+  if (E.LEAD_WEBHOOK_URL) { try { await withTimeout(fetch(E.LEAD_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deleted: true, rows }) })); } catch {} }
 }
 const guard = fn => async (req, res) => { try { await fn(req, res); } catch (e) { console.error(e); out(res, 500, { error: "Server error. Please try again." }); } };
 
-module.exports = { HINTS, SQL_FIX, SBU, SBK, out, body, sb, sbWrite, list, token, authed, isAdmin, same, findUser, throttle, now, stamp, digits10, create, guard, STATUSES, PRIORITIES, TYPES, NEW_COLS, USER, PASS, DEFAULT_PASS, USERS };
+module.exports = { archive, HINTS, SQL_FIX, SBU, SBK, out, body, sb, sbWrite, list, token, authed, isAdmin, same, findUser, throttle, now, stamp, digits10, create, guard, STATUSES, PRIORITIES, TYPES, NEW_COLS, USER, PASS, DEFAULT_PASS, USERS };

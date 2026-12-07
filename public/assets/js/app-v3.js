@@ -44,18 +44,40 @@
     try {
       const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }), j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Could not send");
-      try { localStorage.setItem("a1q", JSON.stringify(JSON.parse(localStorage.getItem("a1q") || "[]").filter(p => p.phone != payload.phone))); } catch {}
+      writeQ(readQ().filter(p => p.phone != payload.phone || p.type != payload.type));
       try { localStorage.setItem("hvr_enq_done", String(Date.now())); } catch {}
       fl.hidden = true; ok.hidden = false; setTimeout(closeForm, 3500);
     } catch (x) {
-      const net = x.message === "Failed to fetch" || /Server error/.test(x.message);
-      if (net) { try { const q = JSON.parse(localStorage.getItem("a1q") || "[]"); q.push(payload); localStorage.setItem("a1q", JSON.stringify(q)); } catch {} }
-      er.textContent = net ? "Sorry, we couldn't submit your enquiry right now. Please try again in a moment." : x.message;
+      const net = x.message === "Failed to fetch" || /Server error|Too many/.test(x.message) || x instanceof TypeError;
+      if (net) {                                   /* never lose the lead: keep it on the phone, retry automatically, tell the visitor it is safe */
+        enqueue(payload); fl.hidden = true; ok.hidden = false;
+        const pp = $("p", ok); if (pp) pp.textContent = "Your enquiry is saved and will reach our team automatically. You can keep browsing.";
+        setTimeout(closeForm, 4000); flushSoon();
+      } else er.textContent = x.message;
     }
     btn.disabled = false; btn.textContent = "Submit";
   });
-  /* retry any enquiry that could not be sent earlier */
-  addEventListener("load", () => { try { const q = JSON.parse(localStorage.getItem("a1q") || "[]"); if (!q.length) return; localStorage.removeItem("a1q"); q.forEach(p => fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).then(r => { if (!r.ok) throw 0; }).catch(() => { const r = JSON.parse(localStorage.getItem("a1q") || "[]"); r.push(p); localStorage.setItem("a1q", JSON.stringify(r)); })); } catch {} });
+  /* ---- lead safety queue: a lead that cannot be sent stays on the phone and is re-sent until the server accepts it ---- */
+  const QK = "a1q";
+  const readQ = () => { try { return JSON.parse(localStorage.getItem(QK) || "[]"); } catch { return []; } };
+  const writeQ = q => { try { localStorage.setItem(QK, JSON.stringify(q)); } catch {} };
+  function enqueue(p) { const q = readQ().filter(x => x.phone != p.phone || x.type != p.type); q.push(p); writeQ(q); }
+  let flushing = false, again = false, tries = 0;
+  async function flush() {
+    if (flushing) { again = true; return; } const q = readQ(); if (!q.length) { tries = 0; return; } flushing = true;
+    const keep = [];
+    for (const p of q) {
+      try { const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p), keepalive: true });
+        if (!r.ok && (r.status >= 500 || r.status === 429)) keep.push(p); }
+      catch { keep.push(p); }
+    }
+    writeQ(keep.concat(readQ().filter(x => !q.some(y => y.phone == x.phone && y.type == x.type)))); flushing = false;
+    if (keep.length) setTimeout(flush, Math.min(60000, 4000 * ++tries)); else { tries = 0; if (again) { again = false; flush(); } }   /* keep trying 4 s, 8 s, 12 s ... up to every minute */
+  }
+  const flushSoon = () => setTimeout(flush, 1500);
+  addEventListener("load", flushSoon); addEventListener("online", flush);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
+  setInterval(flush, 30000);
 
   /* ---- first thing a visitor sees: the enquiry popup on every page load ----
      (not shown again for 24 h once the visitor has submitted an enquiry) */

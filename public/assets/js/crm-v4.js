@@ -1,4 +1,4 @@
-/* A1 Infratech CRM - buyers, channel partners and hiring leads in one place. Mobile first. */
+/* A1 Infratech CRM v4 - buyers, channel partners and hiring leads in one place. Mobile first. */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -13,7 +13,7 @@
   };
   const WON = { customer: "Booked", partner: "Onboarded", career: "Hired" };
   const BOOK = { customer: "Site Visit", partner: "Meeting", career: "Interview" };
-  const TYPE = { customer: { l: "Buyer", i: "🏠" }, partner: { l: "Channel Partner", i: "🤝" }, career: { l: "Hiring", i: "💼" } };
+  const TYPE = { customer: { l: "Buyer", i: "" }, partner: { l: "Channel Partner", i: "" }, career: { l: "Hiring", i: "" } };
   const TABS = [["today", "Today"], ["customer", "Buyers"], ["partner", "Partners"], ["career", "Hiring"], ["all", "All"], ["insights", "Insights"]];
   const TEAM = ["Vikram Rajput", "Pallavi Dwivedi", "Sanjay Kumar Singh", "Hari Om", "Aryan", "M. Jain"];
   const PROJECTS = ["Rabhupura", "Flats in Delhi NCR", "Land anywhere in India", "Not sure"];
@@ -66,7 +66,7 @@
     try { const m = await api("/api/me"); if (m.ok) return enter(m); localStorage.removeItem(CK); }
     catch (e) {
       const c = readCache();                                   // no internet: still show the last saved copy of the leads
-      if (e instanceof TypeError && c && c.rows) { me = { ok: true, user: c.u, role: c.r, team: [] }; L = c.rows; $("#login").hidden = true; $("#app").hidden = false; $("#who").textContent = c.u; $("#sync").classList.add("off"); L.forEach(l => known.add(l.id)); polled = true; render(); offlineBanner(c.t); setInterval(() => { if (!document.hidden) load().then(() => { $("#hb").hidden = true; health(); }).catch(() => {}); }, 15000); return; }
+      if (e instanceof TypeError && c && c.rows) { me = { ok: true, user: c.u, role: c.r, team: [] }; L = c.rows; $("#login").hidden = true; $("#app").hidden = false; $("#who").textContent = c.u; $("#sync").classList.add("off"); L.forEach(l => known.add(l.id)); polled = true; render(); offlineBanner(c.t); setInterval(() => { if (!document.hidden) load().then(() => { $("#hb").hidden = true; health(); }).catch(() => {}); }, 6000); document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#app").hidden) load().catch(() => {}); }); addEventListener("online", () => load().catch(() => {})); return; }
     }
     showLogin();
   }
@@ -75,7 +75,7 @@
     me = m; $("#login").hidden = true; $("#app").hidden = false; $("#who").textContent = m.user + (m.role === "admin" && String(m.user).toLowerCase() !== "admin" ? " · admin" : "");
     try { sel = +(sessionStorage.getItem("a1sel") || 0); } catch {}
     await load(true); health(); outcomeCheck();
-    setInterval(() => { if (!document.hidden && !$("#app").hidden) load().catch(() => {}); }, 15000);
+    setInterval(() => { if (!document.hidden && !$("#app").hidden) load().catch(() => {}); }, 6000); document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#app").hidden) load().catch(() => {}); }); addEventListener("online", () => load().catch(() => {}));
   }
   $("#lf").onsubmit = async e => {
     e.preventDefault(); $("#le").textContent = "";
@@ -106,7 +106,7 @@
   function announce(fresh) {
     if (!fresh.length) return;
     const l = fresh[0], more = fresh.length > 1 ? ` <small>+${fresh.length - 1} more</small>` : "";
-    toast(`🔔 <b>New ${esc(TYPE[l.type]?.l || "lead")}</b>: ${esc(l.name)}${more}<br><small>${esc(interest(l))}</small>`);
+    toast(`<b>New ${esc(TYPE[l.type]?.l || "lead")}</b>: ${esc(l.name)}${more}<br><small>${esc(interest(l))}</small>`);
     try { navigator.vibrate && navigator.vibrate([180, 80, 180]); } catch {}
     if (localStorage.getItem("a1alert")) { beep(); try { if (Notification.permission === "granted") new Notification("New lead: " + l.name, { body: interest(l) + " · " + phShow(l), tag: "a1lead" }); } catch {} }
   }
@@ -155,12 +155,12 @@
   }
   function card(l) {
     const f = FU(l), late = overdue(l), isNew = l.status === "New", w = isNew ? mins(T(l.created_at)) : 0, t = T(l.created_at);
-    const when = isNew ? `<span class="tm${w > 60 ? " late" : ""}">⏱ waiting ${wait(w)}</span>` : `<span class="tm">${ago(t)}</span>`;
+    const when = isNew ? `<span class="tm${w > 60 ? " late" : ""}">Waiting ${wait(w)}</span>` : `<span class="tm">${ago(t)}</span>`;
     return `<article class="card${isNew ? " new" : ""}${sel === l.id ? " on" : ""}${picked.has(l.id) ? " sel" : ""}" data-id="${l.id}">
       <div class="row1"><div class="nm">${selMode ? (picked.has(l.id) ? "☑ " : "☐ ") : ""}${esc(l.name)}</div>${when}</div>
       <div class="int">${esc(interest(l))}${l.city ? ` <small>· ${esc(l.city)}</small>` : ""}</div>
-      <div class="meta"><span class="pill t-${l.type}">${TYPE[l.type]?.i || ""} ${esc(TYPE[l.type]?.l || l.type)}</span><button class="pill st" data-act="status" data-id="${l.id}" style="background:${COL[l.status] || "#64748b"}">${esc(stLabel(l.type, l.status))} ▾</button>${isNew ? '<span class="pill nc">⚠ Not contacted</span>' : l.contacted_at ? `<span class="pill ok">✓ Contacted ${esc(ago(T(l.contacted_at)))}</span>` : ""}${l.priority === "Hot" ? '<span class="pill hot">🔥 Hot</span>' : ""}${f ? `<span class="pill fu${late ? " late" : ""}">📅 ${esc(fuText(l.followup_at))}</span>` : ""}${l.assigned ? `<span class="pill av" title="${esc(l.assigned)}">${esc(initials(l.assigned))}</span>` : ""}</div>
-      <div class="acts"><button class="b g" data-act="call" data-id="${l.id}">📞 Call</button><button class="b w" data-act="wa" data-id="${l.id}">💬 WhatsApp</button>${isNew ? `<button class="b" data-act="done" data-id="${l.id}" title="Mark as contacted">✓</button>` : ""}<button class="b" data-act="open" data-id="${l.id}" aria-label="Open">⋯</button></div>
+      <div class="meta"><span class="pill t-${l.type}">${esc(TYPE[l.type]?.l || l.type)}</span><button class="pill st" data-act="status" data-id="${l.id}" style="--c:${COL[l.status] || "#64748b"}">${esc(stLabel(l.type, l.status))} ▾</button>${isNew ? '<span class="pill nc">Not contacted</span>' : l.contacted_at ? `<span class="pill ok">Contacted ${esc(ago(T(l.contacted_at)))}</span>` : ""}${l.priority === "Hot" ? '<span class="pill hot">Hot</span>' : ""}${f ? `<span class="pill fu${late ? " late" : ""}">Follow-up ${esc(fuText(l.followup_at))}</span>` : ""}${l.assigned ? `<span class="pill av" title="${esc(l.assigned)}">${esc(initials(l.assigned))}</span>` : ""}</div>
+      <div class="acts"><button class="b g" data-act="call" data-id="${l.id}">Call</button><button class="b w" data-act="wa" data-id="${l.id}">WhatsApp</button>${isNew ? `<button class="b" data-act="done" data-id="${l.id}" title="Mark as contacted">✓</button>` : ""}<button class="b" data-act="open" data-id="${l.id}" aria-label="Open">⋯</button></div>
     </article>`;
   }
   function renderList() {
@@ -171,8 +171,8 @@
       const used = new Set([...over, ...due].map(l => l.id)), fresh = act.filter(l => l.status === "New" && !used.has(l.id)).sort((a, b) => a.id - b.id);
       fresh.forEach(l => used.add(l.id)); const hot = act.filter(l => l.priority === "Hot" && !used.has(l.id));
       const sec = (t, a, c) => a.length ? `<div class="sec ${c || ""}">${t} · ${a.length}</div>` + a.map(card).join("") : "";
-      el.innerHTML = sec("Overdue follow-ups", over, "red") + sec("Follow-ups later today", due) + sec("New · not contacted yet (oldest first)", fresh) + sec("Hot leads", hot) || '<div class="empty">🎉 You are all caught up.<br>No follow-ups due and no new leads waiting.</div>';
-      if (!over.length && !due.length && !fresh.length && !hot.length) el.innerHTML = '<div class="empty">🎉 You are all caught up.<br>No follow-ups due and no new leads waiting.</div>';
+      el.innerHTML = sec("Overdue follow-ups", over, "red") + sec("Follow-ups later today", due) + sec("New · not contacted yet (oldest first)", fresh) + sec("Hot leads", hot) || '<div class="empty"><b>You are all caught up.</b><br>No follow-ups due and no new leads waiting.</div>';
+      if (!over.length && !due.length && !fresh.length && !hot.length) el.innerHTML = '<div class="empty"><b>You are all caught up.</b><br>No follow-ups due and no new leads waiting.</div>';
       return;
     }
     const R = visible();
@@ -207,12 +207,12 @@
     const p = ph(l), f = FU(l), pipe = PIPE[l.type] || PIPE.customer;
     const tl = (l.notes || "").split("\n").filter(Boolean).reverse().map(x => { const m = /^\[(.*?)\]\s*(.*)$/.exec(x), sys = m && m[2].startsWith("• "); return `<div class="e ${sys ? "sys" : "n"}"><small>${esc(m ? m[1] : "")}</small>${esc(m ? m[2].replace(/^• /, "") : x)}</div>`; }).join("");
     const firstResp = l.contacted_at ? `${wait(Math.max(0, Math.round((T(l.contacted_at) - T(l.created_at)) / 6e4)))} to first contact` : "Not contacted yet";
-    d.innerHTML = `<div class="dh"><button class="ib dclose" data-act="close" aria-label="Back">←</button><h2>${esc(l.name)}</h2><button class="ib" data-act="hot" aria-label="Toggle hot" title="Hot lead">${l.priority === "Hot" ? "🔥" : "☆"}</button></div>
+    d.innerHTML = `<div class="dh"><button class="ib dclose" data-act="close" aria-label="Back">←</button><h2>${esc(l.name)}</h2><button class="ib" data-act="hot" aria-label="Toggle hot" title="Hot lead">${l.priority === "Hot" ? "★" : "☆"}</button></div>
     <div class="dbody">
-      <div class="meta"><span class="pill t-${l.type}">${TYPE[l.type]?.i} ${esc(TYPE[l.type]?.l)}</span><span class="pill" style="background:${COL[l.status]};color:#07101f;border:0">${esc(stLabel(l.type, l.status))}</span><span class="pill">${esc(firstResp)}</span></div>
-      <div class="big"><button class="b g" data-act="call" data-id="${l.id}">📞 Call ${esc(phShow(l))}</button><button class="b w" data-act="wa" data-id="${l.id}">💬 WhatsApp</button>${l.email ? `<a class="b" href="mailto:${esc(l.email)}">✉ Email</a>` : `<button class="b" data-act="copy">⧉ Copy number</button>`}</div>
+      <div class="meta"><span class="pill t-${l.type}">${esc(TYPE[l.type]?.l)}</span><span class="pill st" style="--c:${COL[l.status]}">${esc(stLabel(l.type, l.status))}</span><span class="pill">${esc(firstResp)}</span></div>
+      <div class="big"><button class="b g" data-act="call" data-id="${l.id}">Call ${esc(phShow(l))}</button><button class="b w" data-act="wa" data-id="${l.id}">WhatsApp</button>${l.email ? `<a class="b" href="mailto:${esc(l.email)}">Email</a>` : `<button class="b" data-act="copy">Copy number</button>`}</div>
       <div class="box"><h4>Status</h4><div class="pipe">${pipe.map(s => `<button class="chip${l.status === s ? " on" : ""}" data-set="${s}">${esc(stLabel(l.type, s))}</button>`).join("")}</div>${l.status === "Lost" && l.lost_reason ? `<p style="margin:10px 0 0;color:var(--mut)">Reason: ${esc(l.lost_reason)}</p>` : ""}</div>
-      <div class="box"><h4>Next follow-up</h4>${f ? `<div class="pill fu${overdue(l) ? " late" : ""}" style="margin-bottom:10px">📅 ${esc(fuText(l.followup_at))}${overdue(l) ? " · overdue" : ""}</div>` : '<p style="margin:0 0 10px;color:var(--mut)">No follow-up set</p>'}
+      <div class="box"><h4>Next follow-up</h4>${f ? `<div class="pill fu${overdue(l) ? " late" : ""}" style="margin-bottom:10px">Follow-up ${esc(fuText(l.followup_at))}${overdue(l) ? " · overdue" : ""}</div>` : '<p style="margin:0 0 10px;color:var(--mut)">No follow-up set</p>'}
         <div class="chips" style="flex-wrap:wrap">${followChips().map(([t, v]) => `<button class="chip" data-fu="${v}">${t}</button>`).join("")}${f ? '<button class="chip" data-fu="">Clear</button>' : ""}</div>
         <div class="fu-in"><input type="datetime-local" id="fuIn" value="${esc(l.followup_at || "")}"><button class="b p s" data-act="fuSave">Set</button></div></div>
       <div class="box"><h4>Assigned to</h4><select id="asg"><option value="">Unassigned</option>${[...new Set([...TEAM, ...(me?.team || []), l.assigned].filter(Boolean))].map(n => `<option${n === l.assigned ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
@@ -248,7 +248,7 @@
     $("#sheet").onclick = guard(async e => { const b = e.target.closest("[data-r]"); if (b) { closeSheet(); await patch(l.id, { status: "Lost", lost_reason: b.dataset.r }); } });
   }
   function followSheet(l, why) {
-    sheet(`<h3>${why === BOOK[l.type] ? esc(BOOK[l.type]) + " — pick a date & time" : "Set a follow-up"}</h3><p class="sub">${esc(l.name)}</p><div class="grid">${followChips().map(([t, v]) => `<button class="opt" data-fu="${v}">📅 ${t}</button>`).join("")}<label>Or choose<input type="datetime-local" id="fuS" value="${iso(at(1, 11))}"></label><button class="b p blk" data-fs>Save follow-up</button><button class="b blk" data-skip>Skip</button></div>`);
+    sheet(`<h3>${why === BOOK[l.type] ? esc(BOOK[l.type]) + " — pick a date & time" : "Set a follow-up"}</h3><p class="sub">${esc(l.name)}</p><div class="grid">${followChips().map(([t, v]) => `<button class="opt" data-fu="${v}">${t}</button>`).join("")}<label>Or choose<input type="datetime-local" id="fuS" value="${iso(at(1, 11))}"></label><button class="b p blk" data-fs>Save follow-up</button><button class="b blk" data-skip>Skip</button></div>`);
     $("#sheet").onclick = guard(async e => {
       const a = e.target.closest("[data-fu]"), s = e.target.closest("[data-fs]"), k = e.target.closest("[data-skip]");
       if (a) { closeSheet(); await patch(l.id, { followup_at: a.dataset.fu }); } else if (s) { const v = $("#fuS").value; closeSheet(); if (v) await patch(l.id, { followup_at: v }); } else if (k) closeSheet();
@@ -277,7 +277,7 @@
       <label>Notes<textarea name="message" rows="2"></textarea></label><div class="err" id="ae"></div><button class="b p blk lg" type="submit">Save lead</button></form>`);
     const opts = { customer: PROJECTS, partner: ["Channel partner"], career: ["Hiring: Sales Executive", "Hiring: Channel Partner"] };
     $("#aty").onchange = () => { const t = $("#aty").value; $("#aint select").innerHTML = opts[t].map(p => `<option>${p}</option>`).join(""); $("#aint").firstChild.textContent = t === "career" ? "Applying for" : t === "partner" ? "Programme" : "Interested in"; };
-    $("#af").onsubmit = async e => { e.preventDefault(); try { const r = await api("/api/leads", "POST", { ...Object.fromEntries(new FormData(e.target)), source: "manual" }); closeSheet(); await load(); toast("✅ Lead saved"); if (r.id) open(r.id); } catch (x) { $("#ae").textContent = x.message; } };
+    $("#af").onsubmit = async e => { e.preventDefault(); try { const r = await api("/api/leads", "POST", { ...Object.fromEntries(new FormData(e.target)), source: "manual" }); closeSheet(); await load(); toast("Lead saved"); if (r.id) open(r.id); } catch (x) { $("#ae").textContent = x.message; } };
   }
   function menuSheet() {
     const adm = me?.role === "admin", alerts = !!localStorage.getItem("a1alert");
@@ -293,7 +293,7 @@
     if (localStorage.getItem("a1alert")) { localStorage.removeItem("a1alert"); return toast("Alerts off"); }
     localStorage.setItem("a1alert", "1"); beep();
     try { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); } catch {}
-    toast("🔔 Alerts on. You will hear a sound and see a notice when a new lead arrives while the CRM is open.");
+    toast("Alerts on. You will hear a sound and see a notice when a new lead arrives while the CRM is open.");
   }
 
   /* ---------- call flow ---------- */
@@ -339,7 +339,7 @@
       if (a === "wa" && l) { api("/api/leads/" + l.id, "PATCH", { event: "whatsapp" }).then(r => { if (r.lead) { const i = L.findIndex(x => x.id === l.id); if (i > -1) { L[i] = { ...L[i], ...r.lead }; render(); } } }).catch(() => {}); window.open(waLink(l), "_blank", "noopener"); return; }
       if (a === "open" && l) return open(l.id);
       if (a === "status" && l) return statusSheet(l);
-      if (a === "done" && l) { await patch(l.id, { status: "Contacted", note: "Marked as contacted" }); return toast("✓ Marked as contacted"); }
+      if (a === "done" && l) { await patch(l.id, { status: "Contacted", note: "Marked as contacted" }); return toast("Marked as contacted"); }
       if (a === "more") { shown += SIZE; return render(); }
       if (a === "close") { if (innerWidth < 1000 && history.state?.d) history.back(); else close(); return; }
       if (a === "hot" && l) return patch(l.id, { priority: l.priority === "Hot" ? "Normal" : "Hot" });

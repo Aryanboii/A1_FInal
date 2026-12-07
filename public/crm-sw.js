@@ -1,6 +1,6 @@
 // A1 CRM service worker: lets the CRM open (and show the last saved leads) even with no internet.
 // It caches only the CRM page, its CSS/JS and icons. API calls (/api/*) are never cached.
-const C = "a1crm-v3";
+const C = "a1crm-v4";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

@@ -62,13 +62,32 @@
         if (window.dataLayer) window.dataLayer.push({ event: "hiring_application", role: role });
       })
       .catch(function (x) {
-        var net = x.message === "Failed to fetch" || /Server error/.test(x.message);
+        var net = x.message === "Failed to fetch" || /Server error|Too many/.test(x.message) || x instanceof TypeError;
         if (net) { try { var qd = JSON.parse(localStorage.getItem("a1q") || "[]"); qd.push(payload); localStorage.setItem("a1q", JSON.stringify(qd)); fields.hidden = true; ok.hidden = false; ok.querySelector("p").textContent = "No connection right now, but your application is saved on this phone and will be sent automatically as soon as you are back online."; return; } catch (e2) {} }
         err.textContent = net ? "Sorry, we couldn't submit your application right now. Please check your connection and try again." : x.message;
         sub.disabled = false; sub.textContent = "Submit application";
       });
   });
-  /* resend anything saved while offline */
-  var flush = function () { try { var q = JSON.parse(localStorage.getItem("a1q") || "[]"); if (!q.length) return; localStorage.removeItem("a1q"); q.forEach(function (p) { fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).then(function (r) { if (!r.ok && r.status >= 500) throw 0; }).catch(function () { try { var r2 = JSON.parse(localStorage.getItem("a1q") || "[]"); r2.push(p); localStorage.setItem("a1q", JSON.stringify(r2)); } catch (e) {} }); }); } catch (e) {} };
-  addEventListener("online", flush); addEventListener("load", function () { setTimeout(flush, 1500); });
+  /* resend anything saved while offline (retries until the server accepts; also every 30 s and when the tab comes back) */
+  var flushing = false, again = false, tries = 0;
+  var flush = function () {
+    if (flushing) { again = true; return; }
+    var q; try { q = JSON.parse(localStorage.getItem("a1q") || "[]"); } catch (e) { q = []; }
+    if (!q.length) { tries = 0; return; } flushing = true;
+    var keep = [], i = 0;
+    var next = function () {
+      if (i >= q.length) {
+        try { var cur = JSON.parse(localStorage.getItem("a1q") || "[]").filter(function (x) { return !q.some(function (y) { return y.phone == x.phone && y.type == x.type; }); }); localStorage.setItem("a1q", JSON.stringify(keep.concat(cur))); } catch (e) {}
+        flushing = false;
+        if (keep.length) setTimeout(flush, Math.min(60000, 4000 * ++tries)); else { tries = 0; if (again) { again = false; flush(); } }
+        return;
+      }
+      var p = q[i++];
+      fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p), keepalive: true })
+        .then(function (r) { if (!r.ok && (r.status >= 500 || r.status === 429)) keep.push(p); }, function () { keep.push(p); })
+        .then(next);
+    };
+    next();
+  };
+  addEventListener("online", flush); addEventListener("load", function () { setTimeout(flush, 1500); }); document.addEventListener("visibilitychange", function () { if (!document.hidden) flush(); }); setInterval(flush, 30000);
 })();

@@ -3,7 +3,7 @@ const DT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 module.exports = L.guard(async (req, res) => {
   const me = L.authed(req); if (!me) return L.out(res, 401, { error: "auth" });
   const id = parseInt(req.query.id, 10); if (!Number.isInteger(id)) return L.out(res, 400, { error: "bad id" });
-  if (req.method === "DELETE") { if (!L.isAdmin(req)) return L.out(res, 403, { error: "Only an admin can delete leads" }); await L.sb(`?id=eq.${id}`, { method: "DELETE" }); return L.out(res, 200, { ok: true }); }
+  if (req.method === "DELETE") { if (!L.isAdmin(req)) return L.out(res, 403, { error: "Only an admin can delete leads" }); await L.archive(await L.sb(`?id=eq.${id}&select=*`)); await L.sb(`?id=eq.${id}`, { method: "DELETE" }); return L.out(res, 200, { ok: true }); }
   if (req.method !== "PATCH") return L.out(res, 405, { error: "method" });
   const d = L.body(req), ch = {};
   const r = (await L.sb(`?id=eq.${id}&select=*`))[0];

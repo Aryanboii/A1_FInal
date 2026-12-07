@@ -56,3 +56,11 @@ Open `https://YOUR-DOMAIN/crm` in Chrome (Android) or Safari (iPhone) â†’ menu â
 
 ## Run locally
 `npm install` is not needed. `node dev.js` serves the site at http://localhost:3000 (set the same variables in your shell first).
+
+## v4 update: lead safety + new CRM look
+* **No lead is dropped silently.** The hidden spam-trap field no longer discards a lead: it is saved with priority *Low* and a note "Hidden spam-trap field was filled" (no Telegram alert), so real people whose browser autofilled it are never lost.
+* **Offline / outage proof.** If the database or the visitor's network fails, the form shows "saved" and keeps the lead on the phone, re-sending automatically (4 s, 8 s, 12 s ... then every minute, when the tab returns, and when the phone is back online) until the server accepts it. Telegram / webhook still fire if the DB is down.
+* Rate limit raised to 100 submissions / hour / IP (mobile carriers share IPs), database writes retry 3 times.
+* **Deleting is backed up.** Before an admin deletes a lead, a copy is sent to `LEAD_WEBHOOK_URL` (if set) and written to the Vercel log (`LEAD_DELETED_BACKUP`).
+* CRM refreshes every 6 seconds (and instantly when you open the tab or the phone reconnects). New files: `crm-v4.css`, `crm-v4.js`, `app-v3.js`, `hiring-v3.js` (new names so browsers never show stale cached versions).
+* Strongly recommended: set `LEAD_WEBHOOK_URL` (Google Sheet backup) and the Telegram variables, then open `/api/health` while logged in - it must say `"ok": true, "wrote": true`.
