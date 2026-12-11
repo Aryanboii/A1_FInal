@@ -2,14 +2,6 @@
   "outputDirectory": "public",
   "rewrites": [
     {
-      "source": "/hiring",
-      "destination": "/hiring.html"
-    },
-    {
-      "source": "/crm",
-      "destination": "/crm.html"
-    },
-    {
       "source": "/api/export.csv",
       "destination": "/api/export"
     }
@@ -79,11 +71,6 @@
   ],
   "redirects": [
     {
-      "source": "/hiring.html",
-      "destination": "/hiring",
-      "permanent": true
-    },
-    {
       "source": "/careers",
       "destination": "/hiring",
       "permanent": true
@@ -92,11 +79,27 @@
       "source": "/jobs",
       "destination": "/hiring",
       "permanent": true
+    },
+    {
+      "source": "/rabhupura",
+      "destination": "/shri-ram-enclave-rabhupura",
+      "permanent": true
+    },
+    {
+      "source": "/plots-in-rabhupura",
+      "destination": "/shri-ram-enclave-rabhupura",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/rabhupura-plot-faqs",
+      "permanent": true
     }
   ],
   "functions": {
     "api/**/*.js": {
       "includeFiles": "supabase.sql"
     }
-  }
+  },
+  "cleanUrls": true
 }

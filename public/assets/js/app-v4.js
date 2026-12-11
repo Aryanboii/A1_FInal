@@ -18,14 +18,11 @@
   const eq = $("#eq"), f = $("form", eq), fl = $(".fl", f), ok = $(".ok", f), el = f.elements;
   let mode = "customer";
   const trk = (() => { try { const q = new URLSearchParams(location.search), k = ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid"]; let s = sessionStorage.getItem("a1u") || ""; const n = k.filter(x => q.get(x)).map(x => x + "=" + q.get(x)).join("&"); if (n && !s) { s = n; sessionStorage.setItem("a1u", s); } return s; } catch { return ""; } })();
-  const props = ["rabhupura", "flats", "land"].map(id => { const h = $("#" + id + " h2"); return h ? h.textContent.trim() : null; }).filter(Boolean);
-  el.property.innerHTML = '<option value="">Select a property</option>' + props.map(p => "<option>" + p + "</option>").join("") + "<option>Not sure — suggest me</option>";
   function openForm(m, prop, auto) {
     mode = m; f.reset(); fl.hidden = false; ok.hidden = true; $(".er", f).textContent = "";
     $$(".cu", eq).forEach(e => e.hidden = m !== "customer"); $$(".pa", eq).forEach(e => e.hidden = m !== "partner");
-    $("h3", fl).textContent = m === "partner" ? "Become a Channel Partner" : (auto ? "Looking for a plot, flat or land?" : "Enquire about a property");
-    $("p", fl).textContent = m === "partner" ? "Share a few details and our team will get in touch about the programme." : "Tell us a little and our sales team will call you shortly. You can browse the website right after.";
-    if (prop) { const q = prop.toLowerCase(), o = [...el.property.options].find(o => o.value && (q.includes(o.text.toLowerCase()) || o.text.toLowerCase().includes(q))); if (o) el.property.value = o.value; }
+    $("h3", fl).textContent = m === "partner" ? "Become a Channel Partner" : "Enquire about Rabhupura plots";
+    $("p", fl).textContent = m === "partner" ? "Share a few details and our team will get in touch about the Rabhupura channel partner programme." : "Share your budget and requirement. Our team will call you with plot availability and arrange a free site visit.";
     setMenu(); if (!eq.open) eq.showModal();
     if (!auto) setTimeout(() => el.name.focus(), 60); else { const m = $(".eq-main", eq); m.setAttribute("tabindex", "-1"); m.focus({ preventScroll: true }); }
   }
@@ -34,13 +31,15 @@
   eq.addEventListener("click", e => { if (e.target === eq) closeForm(); });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-open]"); if (!b) return; e.preventDefault();
-    openForm(b.dataset.open, b.dataset.prop || (b.closest("[id]") && ({ rabhupura: "Rabhupura", flats: "Flats in Delhi NCR", land: "Land anywhere in India" })[b.closest("article[id]")?.id]));
+    openForm(b.dataset.open);
   });
   f.addEventListener("submit", async e => {
     e.preventDefault(); const er = $(".er", f), btn = $("[type=submit]", f); er.textContent = "";
     if (!el.name.value.trim() || el.phone.value.replace(/\D/g, "").length < 10) { er.textContent = "Please enter your name and a valid 10-digit phone number."; return; }
     btn.disabled = true; btn.textContent = "Sending…";
-    const payload = { ...Object.fromEntries(new FormData(f)), type: mode, page: location.pathname, utm: trk, ref: document.referrer };
+    const fd = Object.fromEntries(new FormData(f)); let message = "";
+    if (mode === "customer") message = [fd.budget && "Budget: " + fd.budget, fd.requirement && "Requirement: " + fd.requirement].filter(Boolean).join(" | ");
+    const payload = { name: fd.name, phone: fd.phone, website: fd.website, experience: fd.experience || "", profession: fd.profession || "", message, property: mode === "customer" ? "Rabhupura - Shri Ram Enclave" : "", type: mode, page: location.pathname, utm: trk, ref: document.referrer };
     try {
       const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }), j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Could not send");
@@ -79,11 +78,16 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
   setInterval(flush, 30000);
 
-  /* ---- first thing a visitor sees: the enquiry popup on every page load ----
-     (not shown again for 24 h once the visitor has submitted an enquiry) */
+  /* ---- enquiry popup ----
+     Desktop: opens ~1 s after the page loads. Mobile: opens after POP_MOBILE_MS (Google can down-rank mobile pages that
+     cover the content the moment a visitor arrives from search; set POP_MOBILE_MS = 600 to open instantly if you prefer).
+     Home page: every load. Other pages: once per browser session. Not shown for 24 h after a visitor submits an enquiry. */
+  const POP_DESKTOP_MS = 1200, POP_MOBILE_MS = 7000;
   let done = false; try { done = Date.now() - Number(localStorage.getItem("hvr_enq_done") || 0) < 864e5; } catch {}
-  if (!done) {
-    const pop = () => { if (!document.querySelector("dialog[open]")) openForm("customer", "", true); };
-    document.readyState === "loading" ? addEventListener("DOMContentLoaded", () => setTimeout(pop, 600)) : setTimeout(pop, 600);
+  let seen = false; try { seen = document.body.dataset.pop === "session" && !!sessionStorage.getItem("hvr_pop"); } catch {}
+  if (!done && !seen) {
+    const ms = matchMedia("(max-width:900px)").matches ? POP_MOBILE_MS : POP_DESKTOP_MS;
+    const pop = () => { if (document.querySelector("dialog[open]")) return; try { sessionStorage.setItem("hvr_pop", "1"); } catch {} openForm("customer", "", true); };
+    setTimeout(pop, ms);
   }
 })();
