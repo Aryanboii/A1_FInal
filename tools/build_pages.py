@@ -131,9 +131,9 @@ def header(cur):
     menu = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
     return f'''<header id="hd">
   <div class="wrap hd">
-    <a class="brand-l" href="/" aria-label="HVR Infratech Pvt. Ltd. - home"><img src="/assets/img/hvr-logo-v2.png" alt="HVR Infratech Pvt. Ltd." width="150" height="54"></a>
+    <a class="brand-l" href="/" aria-label="HVR Infratech Pvt. Ltd. - home"><img src="/assets/img/hvr-logo-v3.png" alt="HVR Infratech Pvt. Ltd." width="150" height="50"></a>
     <nav class="main" aria-label="Primary">{links}<button class="btn sm" data-open="customer">Enquire <i>→</i></button></nav>
-    <a class="brand-r" href="/" aria-label="A1 Infratech - home"><img src="/assets/img/a1-logo-v2.png" alt="A1 Infratech" width="108" height="30"></a>
+    <a class="brand-r" href="/" aria-label="A1 Infratech - home"><img src="/assets/img/a1-logo-v3.png" alt="A1 Infratech" width="150" height="50"></a>
     <button id="mb" aria-expanded="false" aria-controls="mn">Menu</button>
   </div>
 </header>
@@ -143,7 +143,7 @@ def header(cur):
 FOOTER = f'''<footer>
   <div class="wrap">
     <div class="fg">
-      <div><div class="logos"><img src="/assets/img/hvr-logo-light-v2.png" alt="HVR Infratech Pvt. Ltd." width="150" height="54" loading="lazy"><img src="/assets/img/a1-logo-light-v2.png" alt="A1 Infratech" width="108" height="30" loading="lazy"></div><p>Plots at Shri Ram Enclave, Rabhupura, near Jewar Airport. Land. Legacy. Lifestyle.</p></div>
+      <div><div class="logos"><img src="/assets/img/hvr-logo-light-v3.png" alt="HVR Infratech Pvt. Ltd." width="150" height="50" loading="lazy"><img src="/assets/img/a1-logo-light-v3.png" alt="A1 Infratech" width="150" height="50" loading="lazy"></div><p>Plots at Shri Ram Enclave, Rabhupura, near Jewar Airport. Land. Legacy. Lifestyle.</p></div>
       <div><b>Rabhupura</b><ul><li><a href="{P_PROJECT}">Shri Ram Enclave plots</a></li><li><a href="{P_JEWAR}">Plots near Jewar Airport</a></li><li><a href="{P_FAQ}">Buyer FAQs</a></li><li><a href="{P_PROJECT}#gallery">Site videos</a></li></ul></div>
       <div><b>Company</b><ul><li><a href="/#about">About us</a></li><li><a href="/hiring">Careers</a></li><li><a href="#" data-open="partner">Channel partners</a></li></ul>
         <b style="margin-top:22px">Corporate office</b><p style="margin-top:0">G-19, 3rd floor, Sector 16, Noida, near metro station gate no. 3</p><b style="margin-top:20px">Udyam Registration No.</b><p style="margin-top:0">UDYAM-DL-07-0023561</p></div>
@@ -158,7 +158,7 @@ FOOTER = f'''<footer>
 <a class="wa" id="wa" href="#" aria-label="Chat on WhatsApp" hidden><span>WhatsApp us</span></a>
 
 <dialog id="eq" aria-label="Enquiry">
-  <aside class="eq-side"><img class="bg" src="{HERO_JPG}" alt="" loading="lazy"><div class="lgw"><img class="lg" src="/assets/img/hvr-logo-v2.png" alt="HVR Infratech Pvt. Ltd."></div><div><h3>Your plot in <em>Rabhupura</em> awaits.</h3><ul><li>Free site visit assistance</li><li>Plots from ₹40,000 per sq. yd.</li><li>A personal call from our team</li></ul></div></aside>
+  <aside class="eq-side"><img class="bg" src="{HERO_JPG}" alt="" loading="lazy"><div class="lgw"><img class="lg" src="/assets/img/hvr-logo-v3.png" alt="HVR Infratech Pvt. Ltd."></div><div><h3>Your plot in <em>Rabhupura</em> awaits.</h3><ul><li>Free site visit assistance</li><li>Plots from ₹40,000 per sq. yd.</li><li>A personal call from our team</li></ul></div></aside>
   <div class="eq-main">
     <button class="x" type="button" aria-label="Close">×</button>
     <form novalidate>

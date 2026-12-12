@@ -412,3 +412,11 @@ picture{display:contents}
 @media(max-width:620px){.glance{grid-template-columns:minmax(0,1fr)}.spec div{grid-template-columns:1fr;gap:2px}.pgh h1{max-width:none}}
 .media-2.lp{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
 @media(max-width:900px){.media-2.lp{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- logos: HVR and A1 share one 3:1 box, so they always match ---------- */
+.brand-l img,.brand-r img{width:156px;height:52px;object-fit:contain}
+.fg .logos{gap:12px}
+.fg .logos img:first-child,.fg .logos img:last-child{width:156px;height:64px;object-fit:contain;padding:8px 10px;border:0;border-radius:12px;background:var(--card)}
+@media(max-width:1080px){.brand-l img,.brand-r img{width:132px;height:44px}}
+@media(max-width:620px){.brand-l img,.brand-r img{width:108px;height:36px}.hd{gap:8px}.brand-r{padding-left:8px}}
+@media(max-width:380px){.brand-l img,.brand-r img{width:90px;height:30px}#mb{padding:8px 11px}}
