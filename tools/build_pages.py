@@ -133,7 +133,7 @@ def header(cur):
   <div class="wrap hd">
     <a class="brand-l" href="/" aria-label="HVR Infratech Pvt. Ltd. - home"><img src="/assets/img/hvr-logo-v3.png" alt="HVR Infratech Pvt. Ltd." width="150" height="50"></a>
     <nav class="main" aria-label="Primary">{links}<button class="btn sm" data-open="customer">Enquire <i>→</i></button></nav>
-    <a class="brand-r" href="/" aria-label="A1 Infratech - home"><img src="/assets/img/a1-logo-v4.png" alt="A1 Infratech" width="150" height="50"></a>
+    <a class="brand-r" href="/" aria-label="A1 Infratech - home"><img src="/assets/img/a1-logo-v5.png" alt="A1 Infratech" width="150" height="50"></a>
     <button id="mb" aria-expanded="false" aria-controls="mn">Menu</button>
   </div>
 </header>
@@ -143,7 +143,7 @@ def header(cur):
 FOOTER = f'''<footer>
   <div class="wrap">
     <div class="fg">
-      <div><div class="logos"><img src="/assets/img/hvr-logo-light-v3.png" alt="HVR Infratech Pvt. Ltd." width="150" height="50" loading="lazy"><img src="/assets/img/a1-logo-light-v4.png" alt="A1 Infratech" width="150" height="50" loading="lazy"></div><p>Plots at Shri Ram Enclave, Rabhupura, near Jewar Airport. Land. Legacy. Lifestyle.</p></div>
+      <div><div class="logos"><img src="/assets/img/hvr-logo-light-v3.png" alt="HVR Infratech Pvt. Ltd." width="150" height="50" loading="lazy"><img src="/assets/img/a1-logo-light-v5.png" alt="A1 Infratech" width="150" height="50" loading="lazy"></div><p>Plots at Shri Ram Enclave, Rabhupura, near Jewar Airport. Land. Legacy. Lifestyle.</p></div>
       <div><b>Rabhupura</b><ul><li><a href="{P_PROJECT}">Shri Ram Enclave plots</a></li><li><a href="{P_JEWAR}">Plots near Jewar Airport</a></li><li><a href="{P_FAQ}">Buyer FAQs</a></li><li><a href="{P_PROJECT}#gallery">Site videos</a></li></ul></div>
       <div><b>Company</b><ul><li><a href="/#about">About us</a></li><li><a href="/hiring">Careers</a></li><li><a href="#" data-open="partner">Channel partners</a></li></ul>
         <b style="margin-top:22px">Corporate office</b><p style="margin-top:0">G-19, 3rd floor, Sector 16, Noida, near metro station gate no. 3</p><b style="margin-top:20px">Udyam Registration No.</b><p style="margin-top:0">UDYAM-DL-07-0023561</p></div>
