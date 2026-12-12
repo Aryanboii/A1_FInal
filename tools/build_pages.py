@@ -5,7 +5,7 @@ import json, re, os, html
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 BASE = "https://www.a1infratech.in"
 LASTMOD = "2026-12-11"
-CSS = "/assets/css/a1-v4.css"
+CSS = "/assets/css/a1-v3.css"
 FONT = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap"
 OG = BASE + "/assets/img/og-home-a33da394.jpg"
 
@@ -131,9 +131,9 @@ def header(cur):
     menu = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
     return f'''<header id="hd">
   <div class="wrap hd">
-    <a class="brand-l" href="/" aria-label="HVR Infratech Pvt. Ltd. - home"><img src="/assets/img/hvr-logo-v3.png" alt="HVR Infratech Pvt. Ltd." width="150" height="50"></a>
+    <a class="brand-l" href="/" aria-label="HVR Infratech Pvt. Ltd. - home"><img src="/assets/img/hvr-logo-v2.png" alt="HVR Infratech Pvt. Ltd." width="150" height="54"></a>
     <nav class="main" aria-label="Primary">{links}<button class="btn sm" data-open="customer">Enquire <i>→</i></button></nav>
-    <a class="brand-r" href="/" aria-label="A1 Infratech - home"><img src="/assets/img/a1-logo-v5.png" alt="A1 Infratech" width="150" height="50"></a>
+    <a class="brand-r" href="/" aria-label="A1 Infratech - home"><img src="/assets/img/a1-logo-v2.png" alt="A1 Infratech" width="108" height="30"></a>
     <button id="mb" aria-expanded="false" aria-controls="mn">Menu</button>
   </div>
 </header>
@@ -143,7 +143,7 @@ def header(cur):
 FOOTER = f'''<footer>
   <div class="wrap">
     <div class="fg">
-      <div><div class="logos"><img src="/assets/img/hvr-logo-light-v3.png" alt="HVR Infratech Pvt. Ltd." width="150" height="50" loading="lazy"><img src="/assets/img/a1-logo-light-v5.png" alt="A1 Infratech" width="150" height="50" loading="lazy"></div><p>Plots at Shri Ram Enclave, Rabhupura, near Jewar Airport. Land. Legacy. Lifestyle.</p></div>
+      <div><div class="logos"><img src="/assets/img/hvr-logo-light-v2.png" alt="HVR Infratech Pvt. Ltd." width="150" height="54" loading="lazy"><img src="/assets/img/a1-logo-light-v2.png" alt="A1 Infratech" width="108" height="30" loading="lazy"></div><p>Plots at Shri Ram Enclave, Rabhupura, near Jewar Airport. Land. Legacy. Lifestyle.</p></div>
       <div><b>Rabhupura</b><ul><li><a href="{P_PROJECT}">Shri Ram Enclave plots</a></li><li><a href="{P_JEWAR}">Plots near Jewar Airport</a></li><li><a href="{P_FAQ}">Buyer FAQs</a></li><li><a href="{P_PROJECT}#gallery">Site videos</a></li></ul></div>
       <div><b>Company</b><ul><li><a href="/#about">About us</a></li><li><a href="/hiring">Careers</a></li><li><a href="#" data-open="partner">Channel partners</a></li></ul>
         <b style="margin-top:22px">Corporate office</b><p style="margin-top:0">G-19, 3rd floor, Sector 16, Noida, near metro station gate no. 3</p><b style="margin-top:20px">Udyam Registration No.</b><p style="margin-top:0">UDYAM-DL-07-0023561</p></div>
@@ -158,7 +158,7 @@ FOOTER = f'''<footer>
 <a class="wa" id="wa" href="#" aria-label="Chat on WhatsApp" hidden><span>WhatsApp us</span></a>
 
 <dialog id="eq" aria-label="Enquiry">
-  <aside class="eq-side"><img class="bg" src="{HERO_JPG}" alt="" loading="lazy"><div class="lgw"><img class="lg" src="/assets/img/hvr-logo-v3.png" alt="HVR Infratech Pvt. Ltd."></div><div><h3>Your plot in <em>Rabhupura</em> awaits.</h3><ul><li>Free site visit assistance</li><li>Plots from ₹40,000 per sq. yd.</li><li>A personal call from our team</li></ul></div></aside>
+  <aside class="eq-side"><img class="bg" src="{HERO_JPG}" alt="" loading="lazy"><div class="lgw"><img class="lg" src="/assets/img/hvr-logo-v2.png" alt="HVR Infratech Pvt. Ltd."></div><div><h3>Your plot in <em>Rabhupura</em> awaits.</h3><ul><li>Free site visit assistance</li><li>Plots from ₹40,000 per sq. yd.</li><li>A personal call from our team</li></ul></div></aside>
   <div class="eq-main">
     <button class="x" type="button" aria-label="Close">×</button>
     <form novalidate>
@@ -180,7 +180,7 @@ FOOTER = f'''<footer>
 </dialog>
 <dialog id="vw" aria-label="Media viewer"><button class="x" type="button" aria-label="Close">×</button><div id="vc"></div><p id="vt"></p></dialog>
 <script src="/assets/js/ui-30b1b9d2.js" defer></script>
-<script src="/assets/js/app-v4.js" defer></script>
+<script src="/assets/js/app-v5.js" defer></script>
 '''
 
 def ld(obj): return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + '</script>'
@@ -203,7 +203,7 @@ def crumbs(items):
         {"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + p} for i, (n, p) in enumerate(items)]}
     return h, j
 
-def page(path, title, desc, body, schemas, cur="", pop="session", preload=""):
+def page(path, title, desc, body, schemas, cur="", pop="session", preload="", extra=""):
     url = BASE + path
     head = f'''<!DOCTYPE html>
 <html lang="en-IN">
@@ -236,7 +236,7 @@ def page(path, title, desc, body, schemas, cur="", pop="session", preload=""):
 </head>
 <body data-wa="" data-pop="{pop}">
 '''
-    out = head + header(cur) + '\n<main id="top">\n' + body + '\n</main>\n\n' + FOOTER + '</body>\n</html>\n'
+    out = head + header(cur) + '\n<main id="top">\n' + body + '\n</main>\n\n' + FOOTER + extra + '</body>\n</html>\n'
     fn = "index.html" if path == "/" else path.strip("/") + ".html"
     open(os.path.join(ROOT, fn), "w").write(out)
     print("wrote", fn, len(out))
@@ -367,7 +367,7 @@ def project():
   <span class="eyebrow">Upcoming plotted project · Rabhupura</span>
   <h1>Shri Ram Enclave, <em>Rabhupura</em></h1>
   <p class="lead">Residential plots from about 58 to 508 sq. yd. on a planned 180+ plot layout at Rabhupura (G.B. Nagar, Greater Noida), near the Yamuna Expressway and Jewar Airport.</p>
-  <div class="btns"><button class="btn" data-open="customer">Get price &amp; availability <i>→</i></button><a class="btn o" href="#gallery">Watch site videos</a></div>
+  <div class="btns"><button class="btn" data-open="customer">Get price &amp; availability <i>→</i></button><a class="btn o" href="#explore-3d">Explore in 3D</a><a class="btn o" href="#gallery">Watch site videos</a></div>
 </div></section>
 
 <section class="sec alt"><div class="wrap"><div class="split">
@@ -393,6 +393,14 @@ def project():
     <p>Rabhupura is about 5 km from the Yamuna Expressway and about 10 km from the Jewar (Noida International) Airport site, with Film City, Galgotias University and the Buddh International (F1) Circuit in the surrounding area. <a href="{P_JEWAR}" style="color:var(--ot);text-decoration:underline">See the full location guide</a>.</p>
   </div>
 </div></div></section>
+
+<section class="sec" id="explore-3d" aria-labelledby="pe-h" style="padding-bottom:clamp(24px,3vw,40px)">
+  <div class="wrap"><div class="sec-h rv"><span class="eyebrow">Interactive layout</span><h2 id="pe-h">Explore Shri Ram Enclave <em>in 3D</em></h2><p>Explore every plot, compare plot sizes, check availability and discover your ideal property.</p></div></div>
+  <div class="pe-wrap"><div class="pe" id="pe">
+    <div class="pe-ph">{picture(PLAN_JPG, PLAN_WEBP, "Layout plan of Shri Ram Enclave, Rabhupura: the interactive 3D plot explorer is built from this plan", 1500, 1800)}
+      <div class="pe-phc"><button class="btn" type="button" data-pe-launch>Launch 3D explorer <i>→</i></button><p class="pe-err" role="alert">The interactive explorer could not load. You can still study the layout plan below or ask our team for plot details.</p></div></div>
+  </div></div>
+</section>
 
 <section class="sec"><div class="wrap">
   <div class="sec-h rv"><span class="eyebrow">Layout &amp; location</span><h2>Plan, map &amp; <em>distances.</em></h2></div>
@@ -440,7 +448,9 @@ def project():
     }
     page(P_PROJECT, "Shri Ram Enclave, Rabhupura | Residential Plots from ₹40,000/sq. yd. | A1 Infratech",
          "Shri Ram Enclave, Rabhupura: 180+ residential plots (58–508 sq. yd.) from ₹40,000/sq. yd. near Jewar Airport & Yamuna Expressway. Layout plan, map, videos and site visit.",
-         body, [ORG, listing, cj], cur=P_PROJECT)
+         body, [ORG, listing, cj], cur=P_PROJECT,
+         preload='<link rel="stylesheet" href="/assets/css/plot-explorer-v1.css">',
+         extra='<script src="/assets/js/plot-loader-v1.js" defer></script>\n')
 
 # ================================================================= JEWAR / LOCATION
 def jewar():
