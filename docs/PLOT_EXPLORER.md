@@ -1,6 +1,6 @@
 # 3D Plot Explorer: Shri Ram Enclave
 
-Interactive 3D / 2D layout on `shri-ram-enclave-rabhupura.html` (section `#explore-3d`, "Explore Shri Ram Enclave in 3D").
+Interactive 3D / 2D layout, shown on the **home page** (`index.html`, directly under the hero) and on `shri-ram-enclave-rabhupura.html`. Section id `#explore-3d`, heading "Explore Shri Ram Enclave in 3D". Each page needs 3 things: the `plot-explorer-v1.css` link in `<head>`, the `<section id="explore-3d">` block, and `plot-loader-v1.js` before `</body>`. A hero button "Explore plots in 3D" scrolls to it.
 
 ## Files
 | File | Purpose |
@@ -58,3 +58,7 @@ The button uses `<body data-wa="...">` (country code + number, e.g. `919XXXXXXXX
 ## Tests run (Chromium, local `node dev.js` + mock Supabase)
 `tools/plot-extraction/browser_test_plot_explorer.py`: 34/34 checks pass, including: lazy load (Three.js not requested before the section is near the viewport), 194 plots listed, search / min / max / budget / road-width / availability filters (counts checked against the JSON), plot panel and price maths (plot 42: 152 x 40,000 = INR 60,80,000), click-to-select in 3D, enquiry dialog with plot note, payload shape unchanged, plot lines in `message`, row inserted through `/api/leads`, site-visit variant, partner and regular enquiry forms unaffected, home / location / FAQ pages unaffected, toolbar, drag/zoom/pan, fullscreen, 2D mode (194 polygons, click-to-select), 2D fallback when WebGL is disabled, `#plot-42` deep link, WhatsApp link format, mobile (390 px) no overflow + collapsible filters + bottom sheet, no console / page errors.
 Not tested here: real Supabase + the CRM screen (a mock REST server received the row; the CRM reads the same `message` column), real touch gestures on a physical phone, Safari/iOS.
+
+
+## Git note
+`.gitignore` used to contain a bare `data` line, which also ignored `public/assets/data/`. It is now `/data` (root only). Check that `public/assets/data/*.json` shows up in `git status` before pushing.

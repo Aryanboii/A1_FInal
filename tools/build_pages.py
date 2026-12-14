@@ -250,7 +250,7 @@ def home():
       <span class="eyebrow">Shri Ram Enclave · Rabhupura, Greater Noida</span>
       <h1>Plots in Rabhupura, <em>near Jewar Airport.</em></h1>
       <p class="lead">Planned residential plots at Shri Ram Enclave, Rabhupura (G.B. Nagar), close to the Yamuna Expressway. Starting from ₹40,000 per sq. yd., with a free site visit from our team.</p>
-      <div class="btns"><button class="btn" data-open="customer">Book a free site visit <i>→</i></button><a class="btn o" href="{P_PROJECT}">View project details</a></div>
+      <div class="btns"><button class="btn" data-open="customer">Book a free site visit <i>→</i></button><a class="btn o" href="#explore-3d">Explore plots in 3D</a><a class="btn o" href="{P_PROJECT}">View project details</a></div>
       <ul class="facts">
         <li><b>₹40,000</b><span>per sq. yd. onwards</span></li>
         <li><b>180+ plots</b><span>on a planned layout</span></li>
@@ -263,6 +263,14 @@ def home():
       <span class="tag b">Near Jewar Airport</span>
     </div>
   </div>
+</section>
+
+<section class="sec" id="explore-3d" aria-labelledby="pe-h">
+  <div class="wrap"><div class="sec-h rv"><span class="eyebrow">Interactive layout</span><h2 id="pe-h">Explore Shri Ram Enclave <em>in 3D</em></h2><p>Explore every plot, compare plot sizes, check availability and discover your ideal property.</p></div></div>
+  <div class="pe-wrap"><div class="pe" id="pe">
+    <div class="pe-ph">{picture(PLAN_JPG, PLAN_WEBP, "Layout plan of Shri Ram Enclave, Rabhupura: the interactive 3D plot explorer is built from this plan", 1500, 1800)}
+      <div class="pe-phc"><button class="btn" type="button" data-pe-launch>Launch 3D explorer <i>→</i></button><p class="pe-err" role="alert">The interactive explorer could not load. You can still study the layout plan below or ask our team for plot details.</p></div></div>
+  </div></div>
 </section>
 
 <section class="sec alt" id="glance">
@@ -358,7 +366,8 @@ def home():
     page("/", "Plots in Rabhupura near Jewar Airport | Shri Ram Enclave, Greater Noida | A1 Infratech",
          "Residential plots at Shri Ram Enclave, Rabhupura near Jewar Airport & Yamuna Expressway, Greater Noida. From ₹40,000/sq. yd. Layout, location, FAQs. Book a free site visit.",
          body, sch, pop="always",
-         preload=f'<link rel="preload" as="image" href="{HERO_WEBP_S}" type="image/webp" media="(max-width:620px)" fetchpriority="high"><link rel="preload" as="image" href="{HERO_WEBP}" type="image/webp" media="(min-width:621px)" fetchpriority="high">\n')
+         preload=f'<link rel="preload" as="image" href="{HERO_WEBP_S}" type="image/webp" media="(max-width:620px)" fetchpriority="high"><link rel="preload" as="image" href="{HERO_WEBP}" type="image/webp" media="(min-width:621px)" fetchpriority="high"><link rel="stylesheet" href="/assets/css/plot-explorer-v1.css">\n',
+         extra='<script src="/assets/js/plot-loader-v1.js" defer></script>\n')
 
 # ================================================================= PROJECT
 def project():

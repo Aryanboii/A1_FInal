@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "updated": null,
+  "note": "Optional overrides per plot number. Allowed keys: status (available | booked | sold | hold | reserved), pricePerSqYd, facing, dimensions, plcPct. This file is public; do not put private data here. Example: \"42\": { \"status\": \"available\" }",
+  "plots": {}
+}
