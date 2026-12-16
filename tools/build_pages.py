@@ -351,7 +351,7 @@ def home():
       <article class="leader rv"><img src="/assets/img/team-founder-ddc44ed1.jpg" alt="Manoj Jain, Founder and CEO" loading="lazy" decoding="async" width="840" height="837"><span class="eyebrow">Founder &amp; CEO</span><h3>Manoj Jain</h3><blockquote>Let’s Grow Together.<b>Let’s Build a Better Tomorrow.</b></blockquote></article>
       <article class="leader rv"><img src="/assets/img/team-vikram-8ab14a6d.jpg" alt="Vikram Rajput, Founder and CEO" loading="lazy" decoding="async" width="480" height="600"><span class="eyebrow">Founder &amp; CEO</span><h3>Vikram Rajput</h3><p>Guiding projects, partnerships and on-ground delivery with a focus on transparency.</p></article>
     </div>
-    <div class="team-grid"><article class="team-card rv"><img src="/assets/img/team-sanjay-b4e25c72.jpg" alt="Sanjay Kumar Singh, Sales Team" loading="lazy" decoding="async" width="480" height="600"><b>Sanjay Kumar Singh</b><span>Sales Team</span></article><article class="team-card rv"><img src="/assets/img/team-hari-om-17dcf1fd.jpg" alt="Hari Om, HR Head and Channel Partner Coordinator" loading="lazy" decoding="async" width="480" height="600"><b>Hari Om</b><span>HR Head &amp; Channel Partner Coordinator</span></article><article class="team-card rv"><img src="/assets/img/team-pallavi-844c93bb.jpg" alt="Pallavi Dwivedi, HR Team" loading="lazy" decoding="async" width="480" height="600"><b>Pallavi Dwivedi</b><span>HR Team</span></article><article class="team-card rv"><img src="/assets/img/team-aryan-c022b892.jpg" alt="Aryan, IT and Marketing Head" loading="lazy" decoding="async" width="480" height="600"><b>Aryan</b><span>IT &amp; Marketing Head</span></article></div>
+    <div class="team-grid"><article class="team-card rv"><img src="/assets/img/team-sanjay-b4e25c72.jpg" alt="Sanjay Kumar Singh, Sales Team" loading="lazy" decoding="async" width="480" height="600"><b>Sanjay Kumar Singh</b><span>Sales Team</span></article><article class="team-card rv"><img src="/assets/img/team-hari-om-17dcf1fd.jpg" alt="Hari Om, HR Head and Channel Partner Coordinator" loading="lazy" decoding="async" width="480" height="600"><b>Hari Om</b><span>HR Head &amp; Channel Partner Coordinator</span></article><article class="team-card rv"><img src="/assets/img/team-pallavi-befd5df6.jpg" alt="Pallavi Dwivedi, HR Team" loading="lazy" decoding="async" width="480" height="600"><b>Pallavi Dwivedi</b><span>HR Team</span></article><article class="team-card rv"><img src="/assets/img/team-aryan-c022b892.jpg" alt="Aryan, IT and Marketing Head" loading="lazy" decoding="async" width="480" height="600"><b>Aryan</b><span>IT &amp; Marketing Head</span></article></div>
     <div class="co rv">
       <div><small>Company</small><b>A1 Infratech · HVR Infratech Pvt. Ltd.</b></div>
       <div><small>Udyam Registration No.</small><b>UDYAM-DL-07-0023561</b></div>
@@ -575,11 +575,16 @@ def development():
         for t, mp4, jpg in DEV_VIDEOS)
     log = "".join(f'<li class="rv"><time>{d}</time><h3>{t}</h3><p>{p}</p></li>' for d, t, p in UPDATES)
     chips = "".join(f'<span><i></i>{t}</span>' for t, _ in DEV_ITEMS)
+    art = (f'<div class="dv-art"><figure class="dv-f1">' + picture("/assets/img/development-hero-1-29b34786.jpg", "/assets/img/development-hero-1-29b34786.webp", "Road base work in progress at Shri Ram Enclave, Rabupura", 600, 800, prio=True) + '</figure>'
+           f'<figure class="dv-f2">' + picture("/assets/img/development-hero-2-2197c6cc.jpg", "/assets/img/development-hero-2-2197c6cc.webp", "Internal road with plantation at Shri Ram Enclave, Rabupura", 420, 560) + '</figure>'
+           '<span class="dv-tag"><i></i>Live from site · 12 Dec 2026</span></div>')
     body = f"""<section class="pgh"><div class="wrap">{ch}
+  <div class="dv-hg"><div>
   <span class="eyebrow">Live development updates · Rabupura</span>
   <h1>Development, <em>already underway.</em></h1>
   <p class="lead">Work has already started at Shri Ram Enclave, Rabupura. See what is being built, watch the latest videos from the site and come back for fresh updates.</p>
   <div class="btns"><button class="btn" data-open="customer">Book a free site visit <i>→</i></button><a class="btn o" href="#updates">Latest site updates</a></div>
+  </div>{art}</div>
   <div class="dv-sum">{chips}</div>
 </div></section>
 
@@ -600,7 +605,7 @@ def development():
 {cta_band('See the development <em>with your own eyes.</em>', 'Tell us your budget and requirement. Our team will call you with the best-matching plots and arrange a free site visit at Rabupura.')}"""
     page(P_DEV, "Development Updates | Shri Ram Enclave, Rabupura | A1 Infratech",
          "Live development at Shri Ram Enclave, Rabupura: sewer line, RCC road, park, temple, UPPCL and solar lights, gated society and drainage. Watch site updates.",
-         body, [ORG, cj], cur=P_DEV, preload='<link rel="stylesheet" href="/assets/css/development-v1.css">')
+         body, [ORG, cj], cur=P_DEV, preload='<link rel="stylesheet" href="/assets/css/development-v2.css">')
 
 
 home(); project(); development(); jewar(); faqpage()
