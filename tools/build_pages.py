@@ -4,7 +4,7 @@ import json, re, os, html
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 BASE = "https://www.a1infratech.in"
-LASTMOD = "2026-12-11"
+LASTMOD = "2026-12-16"
 CSS = "/assets/css/a1-v5.css"
 FONT = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap"
 OG = BASE + "/assets/img/og-home-a33da394.jpg"
@@ -18,6 +18,7 @@ PLAN_WEBP = "/assets/img/rabupura-layout-plan-4646ba6a.webp"
 P_PROJECT = "/shri-ram-enclave-rabupura"
 P_JEWAR = "/plots-near-jewar-airport"
 P_FAQ = "/rabupura-plot-faqs"
+P_DEV = "/development"
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -124,7 +125,7 @@ def partner_strip():
             '<p>Agents and advisors bring the buyers; we handle the project, paperwork and site visits. Commission is paid after the sale closes. Terms &amp; conditions apply.</p></div>'
             '<button class="btn o" data-open="partner">Become a channel partner</button></div></div></section>')
 
-NAV = [(P_PROJECT, "The Project"), (P_JEWAR, "Location"), (P_PROJECT + "#gallery", "Gallery"), (P_FAQ, "FAQs"), ("/#about", "About")]
+NAV = [(P_PROJECT, "The Project"), (P_DEV, "Development"), (P_JEWAR, "Location"), (P_PROJECT + "#gallery", "Gallery"), (P_FAQ, "FAQs"), ("/#about", "About")]
 
 def header(cur):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
@@ -144,7 +145,7 @@ FOOTER = f'''<footer>
   <div class="wrap">
     <div class="fg">
       <div><div class="logos"><img src="/assets/img/a1-logo-v3.png" alt="A1 Infratech" width="83" height="54" loading="lazy"><img src="/assets/img/hvr-logo-v3.png" alt="HVR Infratech Pvt. Ltd." width="121" height="44" loading="lazy"></div><p>Plots at Shri Ram Enclave, Rabupura, near Jewar Airport. Land. Legacy. Lifestyle.</p></div>
-      <div><b>Rabupura</b><ul><li><a href="{P_PROJECT}">Shri Ram Enclave plots</a></li><li><a href="{P_JEWAR}">Plots near Jewar Airport</a></li><li><a href="{P_FAQ}">Buyer FAQs</a></li><li><a href="{P_PROJECT}#gallery">Site videos</a></li></ul></div>
+      <div><b>Rabupura</b><ul><li><a href="{P_PROJECT}">Shri Ram Enclave plots</a></li><li><a href="{P_DEV}">Development updates</a></li><li><a href="{P_JEWAR}">Plots near Jewar Airport</a></li><li><a href="{P_FAQ}">Buyer FAQs</a></li><li><a href="{P_PROJECT}#gallery">Site videos</a></li></ul></div>
       <div><b>Company</b><ul><li><a href="/#about">About us</a></li><li><a href="/hiring">Careers</a></li><li><a href="#" data-open="partner">Channel partners</a></li></ul>
         <b style="margin-top:22px">Corporate office</b><p style="margin-top:0">G-19, 3rd floor, Sector 16, Noida, near metro station gate no. 3</p><b style="margin-top:20px">Udyam Registration No.</b><p style="margin-top:0">UDYAM-DL-07-0023561</p></div>
     </div>
@@ -542,10 +543,70 @@ def faqpage():
          "Answers to common questions on Rabupura plots: how to get the best deal, plot sizes, distance to Jewar Airport, site visits, documents and registry at Shri Ram Enclave.",
          body, [ORG, fq, cj], cur=P_FAQ)
 
-home(); project(); jewar(); faqpage()
+
+# ================================================================= DEVELOPMENT
+# Add new entries at the TOP of UPDATES (date shown as-is) and re-run this script. Videos go in public/assets/vid/.
+DEV_ITEMS = [
+    ("Sewer line", "Sewer line work for the layout has started at site."),
+    ("RCC road", "RCC (reinforced cement concrete) roads inside the project. Road base work is in progress."),
+    ("Park with walking area", "A 2,500 sq. ft. park with a walking area for residents."),
+    ("Temple", "A temple in the project for residents and visitors."),
+    ("UPPCL light", "Street lighting and power through UPPCL (Uttar Pradesh Power Corporation Ltd.)."),
+    ("Solar pole lights", "Solar-powered pole lights, so the project stays lit and saves power."),
+    ("Gated society", "A gated society layout for a more secure, planned neighbourhood."),
+    ("Nali (drainage)", "Drainage (nali) work for the layout has started."),
+]
+UPDATES = [
+    ("12 Dec 2026", "Road base and levelling in progress",
+     "Gravel base laid and levelled with machines on the internal road. Another site clip shows road levelling and saplings kept ready for plantation along the road."),
+]
+DEV_VIDEOS = [
+    ("Road base work in progress", "development-1-1eba439e.mp4", "development-1-00608df0.jpg"),
+    ("Road levelling &amp; plantation", "development-2-2d8b8b9a.mp4", "development-2-68af8821.jpg"),
+]
+
+def development():
+    ch, cj = crumbs([("Home", "/"), ("Development updates", P_DEV)])
+    cards = "".join(
+        f'<article class="dv-c rv"><span class="dv-n">{i+1:02d}</span><h3>{t}</h3><p>{d}</p><span class="dv-chip"><i></i>Work started</span></article>'
+        for i, (t, d) in enumerate(DEV_ITEMS))
+    vids = "".join(
+        f'<button class="vt rv" aria-label="Play video: {t}" data-v="/assets/vid/{mp4}"><img src="/assets/vid/{jpg}" alt="" loading="lazy" decoding="async" width="360" height="480"><span class="ply">▶</span><b>{t}</b></button>'
+        for t, mp4, jpg in DEV_VIDEOS)
+    log = "".join(f'<li class="rv"><time>{d}</time><h3>{t}</h3><p>{p}</p></li>' for d, t, p in UPDATES)
+    chips = "".join(f'<span><i></i>{t}</span>' for t, _ in DEV_ITEMS)
+    body = f"""<section class="pgh"><div class="wrap">{ch}
+  <span class="eyebrow">Live development updates · Rabupura</span>
+  <h1>Development, <em>already underway.</em></h1>
+  <p class="lead">Work has already started at Shri Ram Enclave, Rabupura. See what is being built, watch the latest videos from the site and come back for fresh updates.</p>
+  <div class="btns"><button class="btn" data-open="customer">Book a free site visit <i>→</i></button><a class="btn o" href="#updates">Latest site updates</a></div>
+  <div class="dv-sum">{chips}</div>
+</div></section>
+
+<section class="sec alt" id="works"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">Development &amp; amenities</span><h2>What is being built <em>at the project.</em></h2><p>Work on every item below has already started on site. Each one is also an amenity of Shri Ram Enclave.</p></div>
+  <div class="dv-g">{cards}</div>
+  <p class="note" style="margin-top:22px">Progress and timelines are indicative and may change. Please ask our team for the latest status, or see it yourself on a free site visit.</p>
+</div></section>
+
+<section class="sec" id="updates"><div class="wrap"><div class="split">
+  <div>
+    <div class="sec-h rv" style="margin-bottom:28px"><span class="eyebrow">Progress log</span><h2>Latest site <em>updates.</em></h2><p>We add new updates here as work moves ahead.</p></div>
+    <ol class="dv-log">{log}</ol>
+  </div>
+  <div class="rv"><h3 class="sub" style="margin-top:0">Site videos</h3><div class="dv-vs">{vids}</div></div>
+</div></div></section>
+
+{cta_band('See the development <em>with your own eyes.</em>', 'Tell us your budget and requirement. Our team will call you with the best-matching plots and arrange a free site visit at Rabupura.')}"""
+    page(P_DEV, "Development Updates | Shri Ram Enclave, Rabupura | A1 Infratech",
+         "Live development at Shri Ram Enclave, Rabupura: sewer line, RCC road, park, temple, UPPCL and solar lights, gated society and drainage. Watch site updates.",
+         body, [ORG, cj], cur=P_DEV, preload='<link rel="stylesheet" href="/assets/css/development-v1.css">')
+
+
+home(); project(); development(); jewar(); faqpage()
 
 # ================================================================= sitemap / robots
-urls = [("/", "1.0", "weekly"), (P_PROJECT, "0.9", "weekly"), (P_JEWAR, "0.8", "monthly"), (P_FAQ, "0.8", "monthly"), ("/hiring", "0.5", "monthly")]
+urls = [("/", "1.0", "weekly"), (P_PROJECT, "0.9", "weekly"), (P_DEV, "0.8", "weekly"), (P_JEWAR, "0.8", "monthly"), (P_FAQ, "0.8", "monthly"), ("/hiring", "0.5", "monthly")]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f'  <url>\n    <loc>{BASE}{u}</loc>\n    <lastmod>{LASTMOD}</lastmod>\n    <changefreq>{c}</changefreq>\n    <priority>{p}</priority>\n  </url>\n' for u, p, c in urls) + '</urlset>\n'
 open(os.path.join(ROOT, "sitemap.xml"), "w").write(sm)
