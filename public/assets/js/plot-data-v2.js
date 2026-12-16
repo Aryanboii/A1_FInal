@@ -1,5 +1,5 @@
 /* Plot data helpers for the Shri Ram Enclave plot explorer.
-   Geometry + area come from shri-ram-enclave-plots-v1.json; availability / price / facing overrides come from
+   Geometry + area come from shri-ram-enclave-plots-v1.json; availability / facing overrides (prices are intentionally never shown on this site) come from
    shri-ram-enclave-inventory.json (public file: only put information there that you are happy to show to every visitor). */
 export const STATUS = {
   available: { label: "Available", color: "#2e9e5b" },
@@ -28,7 +28,6 @@ export function applyInventory(data, inv) {
   for (const p of data.plots) {
     const v = o[p.plotNumber]; if (!v || typeof v !== "object") continue;
     if (OK_STATUS.has(v.status)) p.status = v.status;
-    if (Number.isFinite(v.pricePerSqYd) && v.pricePerSqYd > 0) { p.pricePerSqYd = v.pricePerSqYd; p.priceBasis = v.priceBasis || "inventory"; }
     if (typeof v.facing === "string" && v.facing.trim()) p.facing = v.facing.trim().slice(0, 40);
     if (typeof v.dimensions === "string" && v.dimensions.trim()) p.dimensions = { label: v.dimensions.trim().slice(0, 40) };
     if (Number.isFinite(v.plcPct) && v.plcPct >= 0) p.plcPct = v.plcPct;

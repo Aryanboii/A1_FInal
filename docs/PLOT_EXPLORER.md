@@ -1,16 +1,16 @@
 # 3D Plot Explorer: Shri Ram Enclave
 
-Interactive 3D / 2D layout, shown on the **home page** (`index.html`, directly under the hero) and on `shri-ram-enclave-rabhupura.html`. Section id `#explore-3d`, heading "Explore Shri Ram Enclave in 3D". Each page needs 3 things: the `plot-explorer-v1.css` link in `<head>`, the `<section id="explore-3d">` block, and `plot-loader-v1.js` before `</body>`. A hero button "Explore plots in 3D" scrolls to it.
+Interactive 3D / 2D layout, shown on the **home page** (`index.html`, directly under the hero) and on `shri-ram-enclave-rabupura.html`. Section id `#explore-3d`, heading "Explore Shri Ram Enclave in 3D". Each page needs 3 things: the `plot-explorer-v1.css` link in `<head>`, the `<section id="explore-3d">` block, and `plot-loader-v2.js` before `</body>`. A hero button "Explore plots in 3D" scrolls to it.
 
 ## Files
 | File | Purpose |
 |---|---|
 | `public/assets/data/shri-ram-enclave-plots-v1.json` | Traced geometry + area table for all 194 plots, roads, site boundary, road labels, compass angle |
-| `public/assets/data/shri-ram-enclave-inventory.json` | **Edit this** to publish availability / price / facing (public file). Cached 5 minutes |
-| `public/assets/js/plot-loader-v1.js` | 1 KB loader; nothing else downloads until the section is near the viewport |
-| `public/assets/js/plot-explorer-v1.js` | Entry (`mount`) |
-| `public/assets/js/plot-data-v1.js` | Data loading, inventory merge, price/filter helpers |
-| `public/assets/js/plot-ui-v1.js` | Search, filters, legend, plot panel, enquiry + WhatsApp hand-off |
+| `public/assets/data/shri-ram-enclave-inventory.json` | **Edit this** to publish availability / facing (public file). Prices are intentionally never shown. Cached 5 minutes |
+| `public/assets/js/plot-loader-v2.js` | 1 KB loader; nothing else downloads until the section is near the viewport |
+| `public/assets/js/plot-explorer-v2.js` | Entry (`mount`) |
+| `public/assets/js/plot-data-v2.js` | Data loading, inventory merge, filter helpers |
+| `public/assets/js/plot-ui-v2.js` | Search, filters, legend, plot panel, enquiry + WhatsApp hand-off |
 | `public/assets/js/plot-3d-v1.js` | Three.js renderer (lazy) |
 | `public/assets/js/plot-2d-v1.js` | SVG fallback / "2D" mode |
 | `public/assets/css/plot-explorer-v1.css` | Styles (uses the site's CSS variables) |
@@ -23,7 +23,7 @@ Interactive 3D / 2D layout, shown on the **home page** (`index.html`, directly u
 
 ## Updating inventory (no code changes)
 ```json
-{ "version": 1, "updated": "2026-12-20", "plots": { "42": { "status": "available", "pricePerSqYd": 42000, "facing": "East" } } }
+{ "version": 1, "updated": "2026-12-20", "plots": { "42": { "status": "available", "facing": "East" } } }
 ```
 Allowed `status`: `available | booked | sold | hold | reserved`. Plots not listed stay "Status not updated". The file is public: never put private data in it. When you later move this to Supabase, serve a validated, read-only endpoint that returns the same shape (never expose the service-role key to the browser).
 
@@ -41,12 +41,12 @@ Validation, spam trap, retry queue, success messages, tracking and the partner f
 The button uses `<body data-wa="...">` (country code + number, e.g. `919XXXXXXXXX`). It is currently empty on every page, so the button is hidden. Set it in `tools/build_pages.py` (`data-wa=""`) and re-run for the project page.
 
 ## Data accuracy
-* Source: `rabhupura-layout-plan-4646ba6a.jpg`. Plot regions were segmented from the magenta plot lines, mapped to the printed plot numbers (positionally, cross-checked with OCR) and simplified to polygons. All 194 plots present (1-186 plus 2A-2F, 12A, 12B); no plot invented or removed.
+* Source: `rabupura-layout-plan-4646ba6a.jpg`. Plot regions were segmented from the magenta plot lines, mapped to the printed plot numbers (positionally, cross-checked with OCR) and simplified to polygons. All 194 plots present (1-186 plus 2A-2F, 12A, 12B); no plot invented or removed.
 * `areaSqYd` is the plan's printed area table, never measured from the image.
 * The drawing is not perfectly to scale (about +-8% between directions), so traced geometry is a faithful layout, not a survey. Printed values win.
 * Dimensions are filled for 116 rectangular plots where the printed label (22'-6" x 40' or 24' x 75') and the traced shape agree; all others are `null`.
 * `roadWidthsFt` is derived from which labelled road a plot touches. Plots on the north edge touch no labelled road and show "Not shown on plan". Corner plots list both roads.
-* Availability is `unverified` for every plot until inventory is supplied. The starting rate (INR 40,000 / sq. yd.) is shown as "advertised starting rate"; PLC and other charges are listed as extra.
+* Availability is `unverified` for every plot until inventory is supplied. No prices are shown anywhere in the explorer; visitors are asked to enquire for the best deal.
 * The tail strip at the bottom of the plan is drawn as outlined land with no stated use. No entrance is drawn because the plan does not show one. Trees and street lights are illustrative.
 
 ### Flagged for verification

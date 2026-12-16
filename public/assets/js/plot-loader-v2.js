@@ -3,7 +3,7 @@
   var root = document.getElementById("pe"); if (!root) return; var started = false;
   function go() {
     if (started) return; started = true; root.classList.add("is-loading");
-    import("/assets/js/plot-explorer-v1.js").then(function (m) { return m.mount(root); }).catch(function (e) {
+    import("/assets/js/plot-explorer-v2.js").then(function (m) { return m.mount(root); }).catch(function (e) {
       started = false; root.classList.remove("is-loading"); root.classList.add("is-error"); if (window.console) console.warn("Plot explorer failed to load", e);
     });
   }

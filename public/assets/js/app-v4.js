@@ -21,8 +21,8 @@
   function openForm(m, prop, auto) {
     mode = m; f.reset(); fl.hidden = false; ok.hidden = true; $(".er", f).textContent = "";
     $$(".cu", eq).forEach(e => e.hidden = m !== "customer"); $$(".pa", eq).forEach(e => e.hidden = m !== "partner");
-    $("h3", fl).textContent = m === "partner" ? "Become a Channel Partner" : "Enquire about Rabhupura plots";
-    $("p", fl).textContent = m === "partner" ? "Share a few details and our team will get in touch about the Rabhupura channel partner programme." : "Share your budget and requirement. Our team will call you with plot availability and arrange a free site visit.";
+    $("h3", fl).textContent = m === "partner" ? "Become a Channel Partner" : "Enquire about Rabupura plots";
+    $("p", fl).textContent = m === "partner" ? "Share a few details and our team will get in touch about the Rabupura channel partner programme." : "Share your budget and requirement. Our team will call you with plot availability and arrange a free site visit.";
     setMenu(); if (!eq.open) eq.showModal();
     if (!auto) setTimeout(() => el.name.focus(), 60); else { const m = $(".eq-main", eq); m.setAttribute("tabindex", "-1"); m.focus({ preventScroll: true }); }
   }
@@ -39,7 +39,7 @@
     btn.disabled = true; btn.textContent = "Sending…";
     const fd = Object.fromEntries(new FormData(f)); let message = "";
     if (mode === "customer") message = [fd.budget && "Budget: " + fd.budget, fd.requirement && "Requirement: " + fd.requirement].filter(Boolean).join(" | ");
-    const payload = { name: fd.name, phone: fd.phone, website: fd.website, experience: fd.experience || "", profession: fd.profession || "", message, property: mode === "customer" ? "Rabhupura - Shri Ram Enclave" : "", type: mode, page: location.pathname, utm: trk, ref: document.referrer };
+    const payload = { name: fd.name, phone: fd.phone, website: fd.website, experience: fd.experience || "", profession: fd.profession || "", message, property: mode === "customer" ? "Rabupura - Shri Ram Enclave" : "", type: mode, page: location.pathname, utm: trk, ref: document.referrer };
     try {
       const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }), j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Could not send");

@@ -90,18 +90,38 @@
       "permanent": true
     },
     {
+      "source": "/rabupura",
+      "destination": "/shri-ram-enclave-rabupura",
+      "permanent": true
+    },
+    {
+      "source": "/plots-in-rabupura",
+      "destination": "/shri-ram-enclave-rabupura",
+      "permanent": true
+    },
+    {
       "source": "/rabhupura",
-      "destination": "/shri-ram-enclave-rabhupura",
+      "destination": "/shri-ram-enclave-rabupura",
       "permanent": true
     },
     {
       "source": "/plots-in-rabhupura",
-      "destination": "/shri-ram-enclave-rabhupura",
+      "destination": "/shri-ram-enclave-rabupura",
+      "permanent": true
+    },
+    {
+      "source": "/shri-ram-enclave-rabhupura",
+      "destination": "/shri-ram-enclave-rabupura",
       "permanent": true
     },
     {
       "source": "/faq",
-      "destination": "/rabhupura-plot-faqs",
+      "destination": "/rabupura-plot-faqs",
+      "permanent": true
+    },
+    {
+      "source": "/rabhupura-plot-faqs",
+      "destination": "/rabupura-plot-faqs",
       "permanent": true
     }
   ],

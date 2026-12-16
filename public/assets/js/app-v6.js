@@ -21,8 +21,8 @@
   function openForm(m, prop, auto, c) {
     mode = m; ctx = m === "customer" && c && Array.isArray(c.lines) ? c : null; f.reset(); fl.hidden = false; ok.hidden = true; $(".er", f).textContent = "";
     $$(".cu", eq).forEach(e => e.hidden = m !== "customer"); $$(".pa", eq).forEach(e => e.hidden = m !== "partner");
-    $("h3", fl).textContent = m === "partner" ? "Become a Channel Partner" : "Enquire about Rabhupura plots";
-    $("p", fl).textContent = m === "partner" ? "Share a few details and our team will get in touch about the Rabhupura channel partner programme." : "Share your budget and requirement. Our team will call you with plot availability and arrange a free site visit.";
+    $("h3", fl).textContent = m === "partner" ? "Become a Channel Partner" : "Enquire about Rabupura plots";
+    $("p", fl).textContent = m === "partner" ? "Share a few details and our team will get in touch about the Rabupura channel partner programme." : "Share your budget and requirement. Our team will call you with plot availability and arrange a free site visit.";
     if (ctx) { $("h3", fl).textContent = ctx.title || "Enquire about this plot"; }
     let pl = $(".eq-plot", fl); if (!pl) { pl = document.createElement("div"); pl.className = "eq-plot"; $("p", fl).after(pl); }
     pl.hidden = !ctx; pl.textContent = ctx ? ctx.note || "" : "";

@@ -1,5 +1,5 @@
 /* UI for the plot explorer: search, filters, legend, plot panel, enquiry + WhatsApp hand-off. */
-import { STATUS, fmtINR, fmtLakh, estPrice, fmtArea, roadText, matchPlot, isActive, sortPlots } from "./plot-data-v1.js";
+import { STATUS, fmtArea, roadText, matchPlot, isActive, sortPlots } from "./plot-data-v2.js";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const FILTER0 = { q: "", min: "", max: "", budget: "", road: "", status: "" };
@@ -7,7 +7,6 @@ const FILTER0 = { q: "", min: "", max: "", budget: "", road: "", status: "" };
 export function createUI(root, data) {
   const plots = data.plots.slice().sort(sortPlots), byNum = new Map(plots.map(p => [p.plotNumber, p]));
   const areas = plots.map(p => p.areaSqYd), minA = Math.min(...areas), maxA = Math.max(...areas);
-  const rate = data.meta.startingRatePerSqYd;
   const state = { sel: null, f: { ...FILTER0 }, mode: "3d", r: null };
   const wa = ((document.body && document.body.dataset.wa) || "").replace(/\D/g, "");
   const roadsOpt = [...new Set(plots.flatMap(p => p.roadWidthsFt))].sort((a, b) => b - a);
@@ -18,14 +17,13 @@ export function createUI(root, data) {
     <button class="pe-ftoggle" type="button" aria-expanded="false" aria-controls="pe-left"><span>Search &amp; filter plots</span><b id="pe-count-m"></b></button>
     <aside class="pe-left" id="pe-left" aria-label="Plot search and filters">
       <div class="pe-card pe-info">
-        <div class="pe-kicker">Shri Ram Enclave &middot; Rabhupura</div>
-        <p class="pe-facts"><b>${plots.length}</b> plots &middot; <b>${fmtArea(minA)}&ndash;${fmtArea(maxA)}</b> sq. yd.<br>Starting rate <b>${fmtINR(rate)}</b> / sq. yd.</p>
+        <div class="pe-kicker">Shri Ram Enclave &middot; Rabupura</div>
+        <p class="pe-facts"><b>${plots.length}</b> plots &middot; <b>${fmtArea(minA)}&ndash;${fmtArea(maxA)}</b> sq. yd.</p>
       </div>
       <form class="pe-card pe-filters" id="pe-form" autocomplete="off" novalidate>
         <label class="pe-fl pe-full">Plot number<input id="pe-q" type="search" inputmode="text" placeholder="e.g. 42 or 2A" aria-label="Search by plot number"></label>
         <label class="pe-fl">Min area<input id="pe-min" type="number" inputmode="decimal" min="0" placeholder="sq. yd."></label>
         <label class="pe-fl">Max area<input id="pe-max" type="number" inputmode="decimal" min="0" placeholder="sq. yd."></label>
-        <label class="pe-fl pe-full">Budget up to (₹ lakh)<input id="pe-budget" type="number" inputmode="decimal" min="0" placeholder="e.g. 60"></label>
         <label class="pe-fl">Road width<select id="pe-road"><option value="">Any</option>${roadsOpt.map(w => `<option value="${w}">${w} ft</option>`).join("")}</select></label>
         <label class="pe-fl">Availability<select id="pe-status"><option value="">Any</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}</select></label>
         <button type="button" class="pe-clear" id="pe-clear">Clear filters</button>
@@ -68,8 +66,8 @@ export function createUI(root, data) {
   function renderPanel() {
     const p = state.sel ? byNum.get(state.sel) : null;
     ref.right.classList.toggle("open", !!p);
-    if (!p) { ref.panel.innerHTML = `<div class="pe-card pe-empty"><div class="pe-kicker">Shri Ram Enclave</div><h3>Select a plot</h3><p>Click or tap any plot in the layout, or pick one from the list, to see its area, road width, estimated price and availability.</p></div>`; return; }
-    const st = STATUS[p.status] || STATUS.unverified, ep = estPrice(p), road = roadText(p);
+    if (!p) { ref.panel.innerHTML = `<div class="pe-card pe-empty"><div class="pe-kicker">Shri Ram Enclave</div><h3>Select a plot</h3><p>Click or tap any plot in the layout, or pick one from the list, to see its area, road width and availability.</p></div>`; return; }
+    const st = STATUS[p.status] || STATUS.unverified, road = roadText(p);
     const dims = p.dimensions ? esc(p.dimensions.label) : `<span class="pe-mut">See layout plan (not yet verified)</span>`;
     ref.panel.innerHTML = `<div class="pe-card pe-plot">
       <div class="pe-kicker">Shri Ram Enclave</div>
@@ -81,9 +79,7 @@ export function createUI(root, data) {
         ${row("Road width", road ? esc(road) : `<span class="pe-mut">Not shown on plan</span>`)}
         ${row("Facing", p.facing ? esc(p.facing) : `<span class="pe-mut">Not verified</span>`)}
         ${row("Availability", `<span class="pe-st"><i style="background:${st.color}"></i>${st.label}${p.status === "unverified" ? ` <span class="pe-mut">&ndash; check with our team</span>` : ""}</span>`)}
-        ${row("Rate", p.pricePerSqYd ? `${fmtINR(p.pricePerSqYd)} / sq. yd. <span class="pe-mut">(${p.priceBasis === "advertised starting rate" ? "advertised starting rate" : "per inventory"})</span>` : `<span class="pe-mut">On request</span>`)}
       </dl>
-      ${ep ? `<div class="pe-price"><span>Estimated basic price</span><b>${fmtINR(ep)}</b><small>${fmtLakh(ep)} &middot; ${fmtArea(p.areaSqYd)} &times; ${fmtINR(p.pricePerSqYd)}. PLC and other charges are extra; the final rate and price are confirmed by our team.</small></div>` : ""}
       ${p.verify && p.verify.length ? `<p class="pe-flag">Layout data for this plot is flagged for verification against the approved plan; please confirm details with our team.</p>` : ""}
       <div class="pe-act">
         <button type="button" class="pe-b pe-b1" data-act="enq">Enquire About This Plot</button>
@@ -91,7 +87,7 @@ export function createUI(root, data) {
         ${wa.length >= 10 ? `<a class="pe-b pe-b3" data-act="wa" target="_blank" rel="noopener" href="${esc(waLink(p))}">WhatsApp this plot</a>` : ""}
       </div></div>`;
   }
-  const waLink = p => `https://wa.me/${wa}?text=${encodeURIComponent(`Hello A1 Infratech, I am interested in Plot No. ${p.plotNumber} at Shri Ram Enclave, Rabhupura. Please share its area, price and availability.`)}`;
+  const waLink = p => `https://wa.me/${wa}?text=${encodeURIComponent(`Hello A1 Infratech, I am interested in Plot No. ${p.plotNumber} at Shri Ram Enclave, Rabupura. Please share its details and the best deal for my budget.`)}`;
   function openEnquiry(p, visit) {
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
     app.classList.remove("pe-full"); document.documentElement.classList.remove("pe-lock");
@@ -111,10 +107,10 @@ export function createUI(root, data) {
     const list = act ? plots.filter(p => match.has(p.plotNumber)) : plots;
     const txt = act ? `${match.size} of ${plots.length} plots match` : `All ${plots.length} plots`;
     $("#pe-count").textContent = txt; $("#pe-count-m").textContent = act ? `${match.size} match` : `${plots.length} plots`;
-    ref.list.innerHTML = list.length ? list.map(p => { const ep = estPrice(p), st = STATUS[p.status] || STATUS.unverified; return `<button type="button" role="listitem" class="pe-item${p.plotNumber === state.sel ? " on" : ""}" data-p="${esc(p.plotNumber)}" aria-pressed="${p.plotNumber === state.sel}"><i style="background:${p.color}"></i><b>${esc(p.plotNumber)}</b><span>${fmtArea(p.areaSqYd)} sq. yd.</span><em>${ep ? fmtLakh(ep) : ""}</em>${p.status !== "unverified" ? `<u style="background:${st.color}" title="${st.label}"></u>` : ""}</button>`; }).join("") : `<p class="pe-none">No plots match these filters. Try widening the area or budget.</p>`;
+    ref.list.innerHTML = list.length ? list.map(p => { const st = STATUS[p.status] || STATUS.unverified; return `<button type="button" role="listitem" class="pe-item${p.plotNumber === state.sel ? " on" : ""}" data-p="${esc(p.plotNumber)}" aria-pressed="${p.plotNumber === state.sel}"><i style="background:${p.color}"></i><b>${esc(p.plotNumber)}</b><span>${fmtArea(p.areaSqYd)} sq. yd.</span>${p.status !== "unverified" ? `<u style="background:${st.color}" title="${st.label}"></u>` : ""}</button>`; }).join("") : `<p class="pe-none">No plots match these filters. Try widening the area range.</p>`;
   }
   const form = $("#pe-form"); let tmr = 0;
-  const map = { "pe-q": "q", "pe-min": "min", "pe-max": "max", "pe-budget": "budget", "pe-road": "road", "pe-status": "status" };
+  const map = { "pe-q": "q", "pe-min": "min", "pe-max": "max", "pe-road": "road", "pe-status": "status" };
   form.addEventListener("input", e => { const k = map[e.target.id]; if (!k) return; state.f[k] = e.target.value.trim(); clearTimeout(tmr); tmr = setTimeout(() => applyFilters(), 120); });
   form.addEventListener("submit", e => e.preventDefault());
   $("#pe-clear").addEventListener("click", () => { state.f = { ...FILTER0 }; form.querySelectorAll("input,select").forEach(i => (i.value = "")); applyFilters(); });
