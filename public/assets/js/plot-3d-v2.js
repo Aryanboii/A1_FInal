@@ -2,6 +2,7 @@
 import * as THREE from "../vendor/three/three.module.min.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
 import { mergeGeometries } from "../vendor/three/BufferGeometryUtils.js";
+import { addLandmarks } from "./plot-landmarks-v1.js";
 
 const H = 1.4, SEL = 3.2;                       // plot height / extra lift of the selected plot (feet)
 const rnd = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -25,8 +26,8 @@ export function create3D(el, data, hooks = {}) {
   canvas.setAttribute("aria-label", "Interactive 3D layout of Shri Ram Enclave. Use the plot list for a keyboard-accessible alternative."); canvas.setAttribute("role", "img");
   el.appendChild(canvas);
 
-  const scene = new THREE.Scene(); scene.background = new THREE.Color("#e9efdc"); scene.fog = new THREE.Fog("#e9efdc", 5200, 8800);
-  const camera = new THREE.PerspectiveCamera(32, 1, 20, 12000);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color("#e9efdc"); scene.fog = new THREE.Fog("#e9efdc", 7600, 11600);
+  const camera = new THREE.PerspectiveCamera(32, 1, 20, 14000);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xcfd8c0, 2.1));
   const sun = new THREE.DirectionalLight(0xfff1de, 2.2); sun.position.set(-520, 760, 430); sun.castShadow = true;
   const sc = sun.shadow.camera; sc.left = -HW * 1.15; sc.right = HW * 1.15; sc.top = HD * 1.2; sc.bottom = -HD * 1.2; sc.near = 50; sc.far = 2200;
@@ -206,17 +207,22 @@ export function create3D(el, data, hooks = {}) {
 
   /* ---- camera / controls ---- */
   const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true; controls.dampingFactor = 0.09; controls.minDistance = 45; controls.maxDistance = 3800; controls.maxPolarAngle = 1.46; controls.rotateSpeed = 0.7; controls.zoomSpeed = 0.9; controls.panSpeed = 0.9;
+  controls.enableDamping = true; controls.dampingFactor = 0.09; controls.minDistance = 45; controls.maxDistance = 6200; controls.maxPolarAngle = 1.46; controls.rotateSpeed = 0.7; controls.zoomSpeed = 0.9; controls.panSpeed = 0.9;
+  controls.addEventListener("start", () => { intro = null; if (introAnim) { anim = null; introAnim = false; } });
   controls.listenToKeyEvents(canvas); canvas.tabIndex = 0;
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lmk = addLandmarks(THREE, scene, { north: data.meta.northDegClockwiseFromPlanUp || 0, disposables, small, reduce });
+  let intro = null, introAnim = false, fitRef = 0;
   const VIEWS = { get iso() { return camera.aspect < 0.85 ? { az: -0.3, pol: 0.72 } : { az: -0.42, pol: 0.9 }; }, top: { az: 0, pol: 0.002 } };
   const corners = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const sy of [0, 8]) corners.push(new THREE.Vector3(sx * HW, sy, sz * HD));
+  const wideCorners = []; for (const sx of [-1250, 1250]) for (const sz of [-1550, 1450]) for (const sy of [0, 200]) wideCorners.push(new THREE.Vector3(sx, sy, sz));
+  const wideDist = (az, pol) => Math.min(fitDist(az, pol, 0.9, wideCorners), controls.maxDistance);
   const tcam = new THREE.PerspectiveCamera(32, 1, 1, 9000);
-  function fitDist(az, pol, pad = 0.95) {
+  function fitDist(az, pol, pad = 0.95, pts = corners) {
     tcam.fov = camera.fov; tcam.aspect = camera.aspect; tcam.updateProjectionMatrix(); let d = 900;
     for (let k = 0; k < 6; k++) {
       tcam.position.set(d * Math.sin(pol) * Math.sin(az), d * Math.cos(pol), d * Math.sin(pol) * Math.cos(az)); tcam.lookAt(0, 0, 0); tcam.updateMatrixWorld(); tcam.matrixWorldInverse.copy(tcam.matrixWorld).invert();
-      let m = 0; for (const c of corners) { const v = c.clone().applyMatrix4(tcam.matrixWorldInverse).applyMatrix4(tcam.projectionMatrix); const w = v.z > 1 ? 9 : 1; m = Math.max(m, Math.abs(v.x) * w, Math.abs(v.y) * w); }
+      let m = 0; for (const c of pts) { const v = c.clone().applyMatrix4(tcam.matrixWorldInverse).applyMatrix4(tcam.projectionMatrix); const w = v.z > 1 ? 9 : 1; m = Math.max(m, Math.abs(v.x) * w, Math.abs(v.y) * w); }
       d *= m / pad;
     } return Math.min(d, controls.maxDistance);
   }
@@ -230,6 +236,7 @@ export function create3D(el, data, hooks = {}) {
   }
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function setView(name) {
+    if (name === "around") { const s = getState(); flyTo({ target: new THREE.Vector3(0, 0, 0), az: s.az, pol: Math.max(0.85, Math.min(s.pol, 1.1)), dist: wideDist(s.az, Math.max(0.85, Math.min(s.pol, 1.1))) }, 1100); return; }
     if (name === "fit") { const s = getState(); flyTo({ target: new THREE.Vector3(0, 0, 0), az: s.az, pol: s.pol, dist: fitDist(s.az, s.pol) }); return; }
     const v = VIEWS[name === "reset" ? "iso" : name]; if (!v) return;
     flyTo({ target: new THREE.Vector3(0, 0, 0), az: v.az, pol: v.pol, dist: fitDist(v.az, v.pol) });
@@ -243,8 +250,9 @@ export function create3D(el, data, hooks = {}) {
   function frame(now) {
     raf = 0; if (dead) return; if (!visible) return;
     let moving = false;
-    if (anim) { const k = Math.min(1, (now - anim.t0) / anim.ms), e = ease(k), f = anim.from, t = anim.to; applyState({ target: f.target.clone().lerp(t.target, e), az: f.az + (t.az - f.az) * e, pol: f.pol + (t.pol - f.pol) * e, dist: f.dist + (t.dist - f.dist) * e }); if (k >= 1) anim = null; moving = true; }
+    if (anim) { const k = Math.min(1, (now - anim.t0) / anim.ms), e = ease(k), f = anim.from, t = anim.to; applyState({ target: f.target.clone().lerp(t.target, e), az: f.az + (t.az - f.az) * e, pol: f.pol + (t.pol - f.pol) * e, dist: f.dist + (t.dist - f.dist) * e }); if (k >= 1) { anim = null; introAnim = false; } moving = true; }
     if (controls.update()) moving = true;
+    if (lmk.on) { lmk.update(now / 1000, camera.position.distanceTo(controls.target) / (fitRef || 1e9)); if (!reduce) moving = true; }
     renderer.render(scene, camera);
     if (hooks.onCamera) hooks.onCamera(controls.getAzimuthalAngle() * 180 / Math.PI);
     if (moving || anim) invalidate();
@@ -253,9 +261,12 @@ export function create3D(el, data, hooks = {}) {
   const lim = { x: HW * 1.05, z: HD * 1.05 };
   controls.addEventListener("end", () => { const t = controls.target, dx = Math.max(-lim.x, Math.min(lim.x, t.x)) - t.x, dz = Math.max(-lim.z, Math.min(lim.z, t.z)) - t.z, dy = -t.y; if (dx || dz || dy) { const s = getState(); s.target.add(new THREE.Vector3(dx, dy, dz)); flyTo(s, 350); } });
   function resize() { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); invalidate(); }
-  const ro = new ResizeObserver(() => { const first = !ready; resize(); if (first) { ready = true; applyState({ target: new THREE.Vector3(), az: VIEWS.iso.az, pol: VIEWS.iso.pol, dist: fitDist(VIEWS.iso.az, VIEWS.iso.pol) }); controls.update(); } });
+  const ro = new ResizeObserver(() => { const first = !ready; resize(); if (first) { ready = true; const fit = { target: new THREE.Vector3(), az: VIEWS.iso.az, pol: VIEWS.iso.pol, dist: fitDist(VIEWS.iso.az, VIEWS.iso.pol) };
+    fitRef = fit.dist;
+    if (reduce) applyState(fit); else { applyState({ target: new THREE.Vector3(), az: fit.az - 0.9, pol: 1.02, dist: wideDist(fit.az - 0.9, 1.02) }); intro = fit; if (!io) { const f = intro; intro = null; introAnim = true; flyTo(f, 2800); } }
+    controls.update(); } });
   let ready = false; ro.observe(el);
-  const io = "IntersectionObserver" in window ? new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) invalidate(); }) : null; if (io) io.observe(el);
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) { if (intro) { const f = intro; intro = null; setTimeout(() => { introAnim = true; flyTo(f, 2800); }, 450); } invalidate(); } }) : null; if (io) io.observe(el);
 
   /* ---- picking ---- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -277,6 +288,7 @@ export function create3D(el, data, hooks = {}) {
     setStatuses,
     select(num, opt = {}) { const i = num == null ? -1 : (idx.get(num) ?? -1); sel = i; buildSel(i); paintAll(); if (i >= 0 && opt.fly) { const s = getState(); flyTo({ target: centreOf(i), az: s.az, pol: Math.min(s.pol, 1.05), dist: Math.min(Math.max(s.dist * 0.7, 170), Math.max(170, Math.min(s.dist, 320))) }, 800); } },
     setView, zoom, resize,
+    toggleLandmarks() { lmk.setVisible(!lmk.on); invalidate(); return lmk.on; },
     dispose() {
       dead = true; if (raf) cancelAnimationFrame(raf); if (hovRaf) cancelAnimationFrame(hovRaf); ro.disconnect(); if (io) io.disconnect();
       canvas.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); canvas.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerleave", onLeave); canvas.removeEventListener("webglcontextlost", onLost);

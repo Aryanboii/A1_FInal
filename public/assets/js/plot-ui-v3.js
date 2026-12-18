@@ -43,13 +43,13 @@ export function createUI(root, data) {
       <div class="pe-view" id="pe-view"></div>
       <div class="pe-ov pe-loadov" id="pe-loadov" role="status"><span class="pe-spin"></span><span id="pe-loadmsg">Loading 3D layout&hellip;</span></div>
       <div class="pe-banner" id="pe-banner" hidden></div>
-      <div class="pe-hint" id="pe-hint">Drag to rotate &middot; scroll or pinch to zoom &middot; tap a plot</div>
+      <div class="pe-hint" id="pe-hint">Drag to rotate &middot; scroll or pinch to zoom &middot; tap a plot &middot; tap <b>Around</b> for Film City, Airport &amp; more</div>
       <div class="pe-tip" id="pe-tip" hidden></div>
       <div class="pe-compass" id="pe-compass" aria-label="North direction"><svg viewBox="0 0 40 40" aria-hidden="true"><g id="pe-needle"><path d="M20 3l6 17h-12z" fill="#ff5a00"/><path d="M20 37l-6-17h12z" fill="#1d1612" opacity=".7"/></g></svg><span>N</span></div>
       <div class="pe-tools" role="toolbar" aria-label="Map controls">
         <button type="button" data-v="in" aria-label="Zoom in">+</button><button type="button" data-v="out" aria-label="Zoom out">&minus;</button>
         <button type="button" data-v="iso" aria-label="Isometric view" id="pe-t-iso">Iso</button><button type="button" data-v="top" aria-label="Top view">Top</button>
-        <button type="button" data-v="fit" aria-label="Fit entire layout">Fit</button><button type="button" data-v="reset" aria-label="Reset camera">Reset</button>
+        <button type="button" data-v="fit" aria-label="Fit entire layout">Fit</button><button type="button" data-v="around" aria-label="Show the surroundings: Film City, Jewar Airport, university, F1 circuit and Yamuna Expressway" id="pe-t-around" class="pe-around">Around</button><button type="button" data-v="lm" aria-label="Show or hide nearby landmarks" aria-pressed="true" id="pe-t-lm">Landmarks</button><button type="button" data-v="reset" aria-label="Reset camera">Reset</button>
         <button type="button" data-v="mode" aria-label="Switch between 3D and 2D plan" id="pe-t-mode">2D</button><button type="button" data-v="full" aria-label="Toggle fullscreen" id="pe-t-full">Full</button>
       </div>
     </div>
@@ -139,19 +139,20 @@ export function createUI(root, data) {
     ref.view.innerHTML = ""; ref.load.hidden = false; $("#pe-loadmsg").textContent = m === "3d" ? "Loading 3D layout\u2026" : "Loading 2D plan\u2026";
     let r = null;
     if (m === "3d") {
-      try { const mod = await import("./plot-3d-v1.js"); r = mod.create3D(ref.view, data, hooks); state.mode = "3d"; }
+      try { const mod = await import("./plot-3d-v2.js"); r = mod.create3D(ref.view, data, hooks); state.mode = "3d"; }
       catch (e) { console.warn("3D explorer unavailable, using 2D plan:", e && e.message); banner("3D view isn\u2019t supported on this device or browser, so you\u2019re seeing the interactive 2D plan."); m = "2d"; }
     }
     if (!r) { const mod = await import("./plot-2d-v1.js"); r = mod.create2D(ref.view, data, hooks); state.mode = "2d"; }
     state.r = r; ref.load.hidden = true;
     root.classList.toggle("is-2d", state.mode === "2d");
-    $("#pe-t-mode").textContent = state.mode === "3d" ? "2D" : "3D"; $("#pe-t-iso").disabled = state.mode === "2d";
+    $("#pe-t-mode").textContent = state.mode === "3d" ? "2D" : "3D"; $("#pe-t-iso").disabled = state.mode === "2d"; $("#pe-t-around").disabled = state.mode === "2d"; $("#pe-t-lm").disabled = state.mode === "2d";
     applyFilters(); r.select(state.sel); r.setStatuses();
   }
   $(".pe-tools").addEventListener("click", e => {
     const b = e.target.closest("[data-v]"); if (!b || !state.r) return; const v = b.dataset.v; hideHint();
     if (v === "in") state.r.zoom(0.72); else if (v === "out") state.r.zoom(1.38);
     else if (v === "mode") { banner(""); setMode(state.mode === "3d" ? "2d" : "3d"); }
+    else if (v === "lm") { if (state.r.toggleLandmarks) b.setAttribute("aria-pressed", state.r.toggleLandmarks()); }
     else if (v === "full") toggleFull(); else state.r.setView(v);
   });
   function toggleFull() {

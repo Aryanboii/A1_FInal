@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generates the static, Rabupura-focused pages into A1_FInal-main/public."""
+import math
 import json, re, os, html
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
@@ -243,6 +244,82 @@ def page(path, title, desc, body, schemas, cur="", pop="session", preload="", ex
     print("wrote", fn, len(out))
 
 # ================================================================= HOME
+# ================================================================= LANDMARKS (nearby)
+ART = "/assets/img/rabupura-aerial-10ce357f.svg"
+NB_CSS = '<link rel="stylesheet" href="/assets/css/nearby-v1.css">'
+NB_JS = '<script src="/assets/js/nearby-v1.js" defer></script>\n'
+IC = {
+ "film": '<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 9l2.4-4.6 4.2 1-2.4 4.6M10.2 9.2l2.4-4.6 4.2 1-2.4 4.6M17.4 9.2l2-3.7 1.6.4V9"/>',
+ "air": '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+ "uni": '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+ "f1": '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+ "exp": '<path d="M4 21 8 3M20 21 16 3M12 5v2.5M12 11v2.5M12 17v2.5"/>',
+}
+# key, name, distance (km), blurb, bearing (map), radius (map, illustrative)
+LM = [
+ ("film", "Film City", "4", "Film and media hub just minutes from the project.", 75, 205),
+ ("exp", "Yamuna Expressway", "5", "Fast access to Greater Noida, Noida, Delhi NCR and Agra.", 250, 190),
+ ("uni", "Galgotias University", "10", "Higher education and student life close by.", 352, 225),
+ ("air", "Jewar Airport", "10", "Noida International Airport at Jewar.", 172, 232),
+ ("f1", "Buddh Circuit (F1)", "~15", "India's Formula 1 race circuit in Greater Noida.", 324, 252),
+]
+def icon(k, cls=""): return f'<svg viewBox="0 0 24 24" aria-hidden="true" {cls}>{IC[k]}</svg>'
+
+def marquee():
+    items = "".join(f'<li>{icon(k)}<span>{n}</span><b>{d} km</b></li>' for k, n, d, _, _, _ in LM)
+    return f'<div class="mq" aria-label="Landmarks near Shri Ram Enclave"><div class="mq-t"><ul>{items}</ul><ul aria-hidden="true">{items}</ul></div></div>'
+
+def nb_map():
+    cx, cy = 320, 300
+    def at(b, r): a = math.radians(b); return cx + r * math.sin(a), cy - r * math.cos(a)
+    o = ['<svg viewBox="0 -26 640 626" role="img" aria-label="Map showing Film City, Yamuna Expressway, Galgotias University, Jewar Airport and the Buddh F1 Circuit around Shri Ram Enclave, Rabupura (illustrative, not to scale)">']
+    o.append('<defs><linearGradient id="nbr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7ee"/><stop offset="1" stop-color="#ffe3c4"/></linearGradient></defs>')
+    for r in (95, 165, 235): o.append(f'<circle class="nb-ring" cx="{cx}" cy="{cy}" r="{r}"/>')
+    # expressway band (west)
+    road = "M54 -10 C96 190 74 380 18 590"
+    o.append(f'<path d="{road}" fill="none" stroke="#4a4d55" stroke-width="30" stroke-linecap="round"/><path d="{road}" fill="none" stroke="#f3c942" stroke-width="2.4" stroke-dasharray="10 9"/><path id="nbx" d="{road}" fill="none"/>')
+    for i, c in enumerate(("#ff5a00", "#fff", "#2b6cb0", "#d83a3a", "#f2c230")):
+        o.append(f'<rect x="-6" y="-3.5" width="12" height="7" rx="2" fill="{c}"><animateMotion dur="{6 + i}s" begin="-{i * 1.6}s" repeatCount="indefinite" rotate="auto"><mpath href="#nbx"/></animateMotion></rect>')
+    pos = {}
+    for k, n, d, _, b, r in LM:
+        x, y = at(b, r)
+        if k == "exp": x, y = 74, 300
+        pos[k] = (x, y)
+    for k, (x, y) in pos.items():
+        o.append(f'<path class="nb-route" pathLength="1" d="M{cx} {cy} L{x:.0f} {y:.0f}"/><path class="nb-flow" d="M{cx} {cy} L{x:.0f} {y:.0f}"/>')
+    # airport extras: runway + circling plane
+    ax, ay = pos["air"]
+    o.append(f'<g transform="translate({ax:.0f} {ay:.0f})"><rect x="-62" y="26" width="124" height="7" rx="3" fill="#4a4d55"/><rect x="-54" y="29" width="108" height="1.4" fill="#fff"/><path id="nbp" d="M-70 -6 a70 26 0 1 0 140 0 a70 26 0 1 0 -140 0" fill="none"/><g><path d="M0 0 L12 -2 L15 0 L12 2Z M5 -.5 L1 -10 L3.4 -10 L9 -1Z M5 .5 L1 10 L3.4 10 L9 1Z" fill="#1d1612"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#nbp"/></animateMotion></g></g>')
+    # f1 mini track
+    fx, fy = pos["f1"]
+    ft = f"M{fx - 36:.0f} {fy + 36:.0f} c8 -14 26 -4 34 -12 s24 -4 36 -14 s0 22 -22 24 s-30 10 -48 2z"
+    o.append(f'<path d="{ft}" fill="none" stroke="#4a4d55" stroke-width="7" stroke-linejoin="round"/><path d="{ft}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 4"/><path id="nbf" d="{ft}" fill="none"/><circle r="3.6" fill="#e23a2e"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#nbf"/></animateMotion></circle>')
+    # film beams
+    mx, my = pos["film"]
+    o.append(f'<g transform="translate({mx + 34:.0f} {my + 34:.0f})"><rect x="-22" y="-8" width="44" height="14" rx="2" fill="#2b2d33"/><rect x="-24" y="-12" width="48" height="5" fill="#ff6a1a"/><path class="nb-beam" d="M-14 -12 L-40 -78 L-6 -78Z"/><path class="nb-beam r" d="M14 -12 L6 -78 L40 -78Z"/></g>')
+    # pins
+    for k, n, d, _, b, r in LM:
+        x, y = pos[k]; w = 24 + len(n) * 8.4
+        ly = 46 if k in ("air", "f1", "exp") else -64
+        o.append(f'<g class="nb-pin" data-k="{k}" tabindex="0" role="button" aria-label="{n}, {d} km from the project" transform="translate({x:.0f} {y:.0f})"><g class="pi"><circle class="nb-pulse" r="22"/><circle class="nb-pulse p2" r="22"/><circle r="24" fill="#fff" stroke="#ff5a00" stroke-width="3"/><g transform="translate(-12 -12)" fill="none" stroke="#ff5a00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{IC[k]}</g></g>'
+                 f'<g class="lab" transform="translate(0 {ly})"><rect x="{-w / 2:.0f}" y="-19" width="{w:.0f}" height="38" rx="19"/><text x="0" y="-2" text-anchor="middle" font-size="13.5" fill="#fff">{n}</text><text x="0" y="13" text-anchor="middle" font-size="11.5" fill="#ffb27c">{d} km</text></g></g>')
+    # centre marker
+    o.append(f'<g transform="translate({cx} {cy})"><circle class="nb-pulse" r="30"/><circle class="nb-pulse p2" r="30"/><circle r="30" fill="#ff5a00"/><circle r="12" fill="#fff"/><g transform="translate(0 56)"><rect x="-86" y="-19" width="172" height="38" rx="19" fill="#ff5a00"/><text x="0" y="-2" text-anchor="middle" font-size="14" fill="#fff" font-family="system-ui,sans-serif" font-weight="800">Shri Ram Enclave</text><text x="0" y="13" text-anchor="middle" font-size="11.5" fill="#fff3e6" font-family="system-ui,sans-serif" font-weight="700">Rabupura · you are here</text></g></g>')
+    o.append('</svg>')
+    return "".join(o)
+
+def nearby_section(heading='Everything you need, <em>around your plot.</em>', sub='Film City, Jewar Airport, a university, the F1 circuit and the Yamuna Expressway are all within reach of Shri Ram Enclave.'):
+    cards = "".join(f'<article class="nb-card rv" data-k="{k}" tabindex="0"><span class="nb-ic">{icon(k)}</span><div><h3>{n}</h3><p>{t}</p></div><div class="nb-km">{d} km<small>from project</small></div></article>' for k, n, d, t, _, _ in LM)
+    return f"""<section class="sec nb" id="nearby"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">Nearby · Connectivity · Lifestyle</span><h2>{heading}</h2><p>{sub}</p></div>
+  <div class="nb-g"><div class="nb-map rv">{nb_map()}</div><div class="nb-list">{cards}</div></div>
+  <p class="note nb-note">Distances are approximate. The map is illustrative and not to scale. See them in 3D: open the explorer above and tap <b>Around</b>.</p>
+  <div class="btns" style="margin-top:22px"><a class="btn" href="#explore-3d">See it in 3D <i>→</i></a><button class="btn o" data-open="customer">Book a free site visit</button></div>
+</div></section>"""
+
+def art_figure(cap="Illustration of Shri Ram Enclave and its surroundings: Film City, Jewar Airport, university, F1 circuit and Yamuna Expressway. Not to scale."):
+    return f'<figure class="nb-fig rv"><img src="{ART}" alt="Illustration of Shri Ram Enclave at Rabupura with Film City, Jewar Airport, a university, the F1 circuit and the Yamuna Expressway around it" width="1600" height="760" loading="lazy" decoding="async"><figcaption>{cap}</figcaption></figure>'
+
 def home():
     hero_img = picture(HERO_JPG, HERO_WEBP, "Entrance gate of Shri Ram Enclave residential plots at Rabupura near Jewar Airport, artist's impression", 1200, 1500, small=HERO_WEBP_S, prio=True)
     body = f'''<section class="hero">
@@ -266,8 +343,10 @@ def home():
   </div>
 </section>
 
+{marquee()}
+
 <section class="sec" id="explore-3d" aria-labelledby="pe-h">
-  <div class="wrap"><div class="sec-h rv"><span class="eyebrow">Interactive layout</span><h2 id="pe-h">Explore Shri Ram Enclave <em>in 3D</em></h2><p>Explore every plot, compare plot sizes, check availability and discover your ideal property.</p></div></div>
+  <div class="wrap"><div class="sec-h rv"><span class="eyebrow">Interactive layout</span><h2 id="pe-h">Explore Shri Ram Enclave <em>in 3D</em></h2><p>Explore every plot, compare plot sizes, check availability and discover your ideal property. Tap <b>Around</b> in the 3D view to see Film City, Jewar Airport, the university, the F1 circuit and the Yamuna Expressway.</p></div></div>
   <div class="pe-wrap"><div class="pe" id="pe">
     <div class="pe-ph">{picture(PLAN_JPG, PLAN_WEBP, "Layout plan of Shri Ram Enclave, Rabupura: the interactive 3D plot explorer is built from this plan", 1500, 1800)}
       <div class="pe-phc"><button class="btn" type="button" data-pe-launch>Launch 3D explorer <i>→</i></button><p class="pe-err" role="alert">The interactive explorer could not load. You can still study the layout plan below or ask our team for plot details.</p></div></div>
@@ -277,7 +356,8 @@ def home():
 <section class="sec alt" id="glance">
   <div class="wrap">
     <div class="sec-h rv"><span class="eyebrow">Project at a glance</span><h2>Shri Ram Enclave, <em>Rabupura.</em></h2><p>An upcoming plotted project with wide roads, plantation and an on-site sales office, a short drive from the Yamuna Expressway.</p></div>
-    <div class="glance">
+    {art_figure()}
+    <div class="glance" style="margin-top:clamp(20px,3vw,34px)">
       <div class="rv"><small>Location</small><b>Rabupura, G.B. Nagar</b><span>Greater Noida, Uttar Pradesh, near the Yamuna Expressway</span></div>
       <div class="rv"><small>Your budget</small><b>Best deal for you</b><span>Tell us your budget and we will match you with the right plot and payment plan.</span></div>
       <div class="rv"><small>Plot sizes</small><b>58 – 508 sq. yd.</b><span>Most plots are 100 sq. yd.</span></div>
@@ -289,16 +369,7 @@ def home():
   </div>
 </section>
 
-<section class="sec" id="why">
-  <div class="wrap">
-    <div class="sec-h rv"><span class="eyebrow">Why Rabupura</span><h2>Where the growth is <em>heading.</em></h2><p>Rabupura sits where the Yamuna Expressway, the upcoming Jewar Airport and Greater Noida's institutions come together.</p></div>
-    <div class="why-g">
-      <article class="rv"><h3>Connected</h3><p>The Yamuna Expressway is about 5 km away, with Jhajhar Road and Bulandshahr Road also about 5 km from the project.</p></article>
-      <article class="rv"><h3>Next to the airport belt</h3><p>Jewar Airport (Noida International) is about 10 km from Shri Ram Enclave, in the region where infrastructure growth is concentrated.</p></article>
-      <article class="rv"><h3>Education &amp; entertainment nearby</h3><p>Galgotias University, Film City and the Buddh International (F1) Circuit are all close, along with several colleges and universities.</p></article>
-    </div>
-  </div>
-</section>
+{nearby_section()}
 
 <section class="sec alt" id="location">
   <div class="wrap">
@@ -367,8 +438,8 @@ def home():
     page("/", "Plots in Rabupura near Film City | Shri Ram Enclave, Greater Noida | A1 Infratech",
          "Find your ideal plots in Rabupura near Film City, Greater Noida. Get the best property deal for your budget at Shri Ram Enclave. Book a free site visit.",
          body, sch, pop="always",
-         preload=f'<link rel="preload" as="image" href="{HERO_WEBP_S}" type="image/webp" media="(max-width:620px)" fetchpriority="high"><link rel="preload" as="image" href="{HERO_WEBP}" type="image/webp" media="(min-width:621px)" fetchpriority="high"><link rel="stylesheet" href="/assets/css/plot-explorer-v1.css">\n',
-         extra='<script src="/assets/js/plot-loader-v2.js" defer></script>\n')
+         preload=f'<link rel="preload" as="image" href="{HERO_WEBP_S}" type="image/webp" media="(max-width:620px)" fetchpriority="high"><link rel="preload" as="image" href="{HERO_WEBP}" type="image/webp" media="(min-width:621px)" fetchpriority="high"><link rel="stylesheet" href="/assets/css/plot-explorer-v2.css">{NB_CSS}\n',
+         extra='<script src="/assets/js/plot-loader-v3.js" defer></script>\n' + NB_JS)
 
 # ================================================================= PROJECT
 def project():
@@ -379,6 +450,8 @@ def project():
   <p class="lead">Residential plots from about 58 to 508 sq. yd. on a planned 180+ plot layout at Rabupura (G.B. Nagar, Greater Noida), near the Yamuna Expressway and Jewar Airport.</p>
   <div class="btns"><button class="btn" data-open="customer">Get the best deal &amp; availability <i>→</i></button><a class="btn o" href="#explore-3d">Explore in 3D</a><a class="btn o" href="#gallery">Watch site videos</a></div>
 </div></section>
+
+<section class="nb-art"><div class="wrap">{art_figure()}</div></section>
 
 <section class="sec alt"><div class="wrap"><div class="split">
   <div class="rv">
@@ -403,6 +476,8 @@ def project():
     <p>Rabupura is about 5 km from the Yamuna Expressway and about 10 km from the Jewar (Noida International) Airport site, with Film City, Galgotias University and the Buddh International (F1) Circuit in the surrounding area. <a href="{P_JEWAR}" style="color:var(--ot);text-decoration:underline">See the full location guide</a>.</p>
   </div>
 </div></div></section>
+
+{nearby_section("Amenities &amp; landmarks <em>around the project.</em>", "Film City, Jewar Airport, a university, the F1 circuit and the Yamuna Expressway: everything that makes Rabupura a location to watch.")}
 
 <section class="sec" id="explore-3d" aria-labelledby="pe-h" style="padding-bottom:clamp(24px,3vw,40px)">
   <div class="wrap"><div class="sec-h rv"><span class="eyebrow">Interactive layout</span><h2 id="pe-h">Explore Shri Ram Enclave <em>in 3D</em></h2><p>Explore every plot, compare plot sizes, check availability and discover your ideal property.</p></div></div>
@@ -458,8 +533,8 @@ def project():
     page(P_PROJECT, "Shri Ram Enclave, Rabupura | Residential Plots for Every Budget | A1 Infratech",
          "Shri Ram Enclave, Rabupura: 180+ residential plots (58–508 sq. yd.) near Film City & Yamuna Expressway. Get the best deal for your budget. Layout plan, map, videos and site visit.",
          body, [ORG, listing, cj], cur=P_PROJECT,
-         preload='<link rel="stylesheet" href="/assets/css/plot-explorer-v1.css">',
-         extra='<script src="/assets/js/plot-loader-v2.js" defer></script>\n')
+         preload='<link rel="stylesheet" href="/assets/css/plot-explorer-v2.css">' + NB_CSS,
+         extra='<script src="/assets/js/plot-loader-v3.js" defer></script>\n' + NB_JS)
 
 # ================================================================= JEWAR / LOCATION
 def jewar():
