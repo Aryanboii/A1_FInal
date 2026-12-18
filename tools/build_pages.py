@@ -636,6 +636,8 @@ UPDATES = [
      "Gravel base laid and levelled with machines on the internal road. Another site clip shows road levelling and saplings kept ready for plantation along the road."),
 ]
 DEV_VIDEOS = [
+    ("Road rolling &amp; compaction", "development-3-ef527f8e.mp4", "development-3-cf4d1f2e.jpg"),
+    ("Road, drain &amp; plantation walk", "development-4-9c3e529b.mp4", "development-4-13c55875.jpg"),
     ("Road base work in progress", "development-1-1eba439e.mp4", "development-1-00608df0.jpg"),
     ("Road levelling &amp; plantation", "development-2-2d8b8b9a.mp4", "development-2-68af8821.jpg"),
 ]
